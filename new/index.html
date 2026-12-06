@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>西寧校園守護者 - 勇者攻城篇 V3.0 PRO (十指盲打職業版)</title>
+    <title>西寧校園守護者 - 勇者攻城篇 V3.5 PRO (標準檢定・熱力診斷・英語發音版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@500;700;900&display=swap');
@@ -326,6 +326,43 @@
             box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
             transform: translateY(-2px);
         }
+        .btn-exam {
+            background: linear-gradient(to bottom, #8b5cf6, #6d28d9);
+            border-color: #4c1d95;
+        }
+        .btn-exam:hover {
+            background: linear-gradient(to bottom, #a78bfa, #7c3aed);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.75);
+        }
+        .scope-pill {
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+        .scope-pill.active {
+            background-color: rgba(250, 204, 21, 0.22);
+            border-color: #facc15;
+            color: #fef08a;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.3);
+        }
+        .heatmap-key {
+            width: 28px;
+            height: 30px;
+            border-radius: 5px;
+            border: 1.5px solid #334155;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            line-height: 1.1;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+        .heatmap-key:hover {
+            transform: scale(1.16);
+            z-index: 10;
+        }
         @keyframes keyPing {
             0% { transform: scale(1); filter: brightness(1); }
             100% { transform: scale(1.15); filter: brightness(1.6); }
@@ -386,7 +423,7 @@
         <div id="fire-container" class="absolute w-full h-full pointer-events-none"></div>
 
         <div class="relative z-10 text-center flex flex-col items-center max-w-4xl px-4 my-auto">
-            <div class="mb-1 text-yellow-500 font-bold tracking-[0.4em] text-xs uppercase pixel-font">Xining Typing RPG • V3.0 PRO</div>
+            <div class="mb-1 text-yellow-500 font-bold tracking-[0.4em] text-xs uppercase pixel-font">Xining Typing RPG • V3.5 PRO</div>
             <h1 class="text-4xl md:text-6xl mb-3 pixel-font hero-title leading-tight">
                 西寧校園守護者
             </h1>
@@ -461,10 +498,22 @@
                     </div>
                 </div>
 
+                <!-- Practice Key Scope Selector -->
+                <div class="border-t border-white/10 pt-2.5 mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-cyan-300">⌨️ 鍵位練習範圍：</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button id="scope-pill-default" onclick="selectKeyScope('default')" class="scope-pill active px-2.5 py-1 rounded-full border border-white/20 bg-gray-900 text-[11px] font-bold text-gray-200">🌟 標準漸進</button>
+                        <button id="scope-pill-home" onclick="selectKeyScope('home')" class="scope-pill px-2.5 py-1 rounded-full border border-white/20 bg-gray-900 text-[11px] font-bold text-emerald-300">🟢 中排專練 (A~L)</button>
+                        <button id="scope-pill-top_home" onclick="selectKeyScope('top_home')" class="scope-pill px-2.5 py-1 rounded-full border border-white/20 bg-gray-900 text-[11px] font-bold text-sky-300">🔵 中+上排 (Q~L)</button>
+                        <button id="scope-pill-bottom_focus" onclick="selectKeyScope('bottom_focus')" class="scope-pill px-2.5 py-1 rounded-full border border-white/20 bg-gray-900 text-[11px] font-bold text-orange-300">🟠 下排特訓 (Z~M)</button>
+                        <button id="scope-pill-full" onclick="selectKeyScope('full')" class="scope-pill px-2.5 py-1 rounded-full border border-white/20 bg-gray-900 text-[11px] font-bold text-amber-300">🔥 全鍵位 (A~Z)</button>
+                    </div>
+                </div>
+
                 <div class="flex flex-col md:flex-row gap-3 items-center text-left border-t border-white/10 pt-2.5">
                     <div class="flex-1 text-[11px] text-gray-300 space-y-0.5">
-                        <p>⚔️ <span class="text-white font-bold">十指分工：</span> 底部光條附左右手分界線與指位提示，嚴禁單指亂戳</p>
-                        <p>🔥 <span class="text-orange-300 font-bold">魔王彈反：</span> 魔王詠唱暗黑火球時，限時打完咒語即可「彈反重創魔王」！</p>
+                        <p>🎁 <span class="text-yellow-300 font-bold">英語寶箱怪：</span> 擊破黃金單字寶箱可聽真人英語發音並獲得加分與回血！</p>
+                        <p>⏱️ <span class="text-purple-300 font-bold">3分鐘檢定考：</span> 統一 180 秒不中斷測驗，自動依年級換算電腦課百分制成績</p>
                         <p>⏸️ <span class="text-cyan-300 font-bold">課堂暫停：</span> 遊戲中按 <span class="font-mono text-white">Esc</span> 可防偷看暫停，不計入打字耗時</p>
                     </div>
                     <div class="text-xs text-red-400 bg-red-950/40 p-2 rounded border border-red-500/30 w-full md:w-52 font-bold">
@@ -473,14 +522,17 @@
                 </div>
             </div>
 
-            <div class="flex flex-col md:flex-row gap-4 flex-wrap justify-center">
-                <button onclick="startGame('story')" class="rpg-btn btn-story px-7 py-3.5 text-white font-bold rounded pixel-font text-base flex items-center justify-center gap-3 w-56 hover:scale-105 transition-transform">
+            <div class="flex flex-col sm:flex-row gap-3 flex-wrap justify-center">
+                <button onclick="startGame('story')" class="rpg-btn btn-story px-5 py-3.5 text-white font-bold rounded pixel-font text-sm flex items-center justify-center gap-2 w-48 hover:scale-105 transition-transform">
                     <span>⚔️</span> 劇情戰役
                 </button>
-                <button onclick="startGame('infinite')" class="rpg-btn btn-infinite px-7 py-3.5 text-white font-bold rounded pixel-font text-base flex items-center justify-center gap-3 w-56 hover:scale-105 transition-transform">
+                <button onclick="startGame('exam')" class="rpg-btn btn-exam px-5 py-3.5 text-white font-bold rounded pixel-font text-sm flex items-center justify-center gap-2 w-48 hover:scale-105 transition-transform">
+                    <span>⏱️</span> 3分鐘檢定
+                </button>
+                <button onclick="startGame('infinite')" class="rpg-btn btn-infinite px-5 py-3.5 text-white font-bold rounded pixel-font text-sm flex items-center justify-center gap-2 w-48 hover:scale-105 transition-transform">
                     <span>🔥</span> 無限挑戰
                 </button>
-                <button onclick="openLeaderboard('all')" class="rpg-btn btn-green px-7 py-3.5 text-white font-bold rounded pixel-font text-base flex items-center justify-center gap-3 w-56 hover:scale-105 transition-transform">
+                <button onclick="openLeaderboard('all')" class="rpg-btn btn-green px-5 py-3.5 text-white font-bold rounded pixel-font text-sm flex items-center justify-center gap-2 w-44 hover:scale-105 transition-transform">
                     <span>🏆</span> 英雄榜
                 </button>
             </div>
@@ -496,7 +548,7 @@
             <div class="flex flex-col gap-1 w-1/3">
                 <div class="flex justify-between items-center">
                     <div class="text-red-400 pixel-font text-xs flex items-center gap-1.5">
-                        <span>HP</span>
+                        <span id="hp-label-text">HP</span>
                         <span id="shield-indicator" class="hidden text-blue-400 font-bold text-[10px] bg-blue-950 px-1.5 py-0.5 rounded border border-blue-500">🛡️ 聖盾</span>
                     </div>
                     <div id="hp-text" class="text-white text-xs font-mono">100/100</div>
@@ -525,6 +577,9 @@
                     </div>
                     <div id="blind-hud-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded text-amber-300 bg-amber-950/90 border border-yellow-400">
                         🙈 盲打 x1.25
+                    </div>
+                    <div id="drill-hud-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded text-pink-200 bg-pink-950/90 border border-pink-400">
+                        🎯 弱點特訓
                     </div>
                     <!-- CapsLock Alert in HUD -->
                     <div id="caps-badge" class="hidden text-[10px] pixel-font px-1.5 py-0.5 rounded font-bold text-red-300 bg-red-950 border border-red-500">
@@ -633,15 +688,15 @@
     </div>
 
     <!-- UI Overlay: Comprehensive Educational Report Card (Game Over / Victory) -->
-    <div id="report-card-container" class="ui-layer bg-black/95 z-50 hidden pointer-events-auto overflow-y-auto p-4 backdrop-blur-lg">
-        <div class="print-border bg-gradient-to-b from-gray-900 to-black p-8 rounded-2xl border-4 border-yellow-500/60 max-w-2xl w-full text-center shadow-[0_0_50px_rgba(234,179,8,0.3)] my-auto">
+    <div id="report-card-container" class="ui-layer !justify-start bg-black/95 z-50 hidden pointer-events-auto overflow-y-auto p-3 sm:p-4 backdrop-blur-lg">
+        <div class="print-border bg-gradient-to-b from-gray-900 to-black p-5 sm:p-6 rounded-2xl border-4 border-yellow-500/60 max-w-2xl w-full text-center shadow-[0_0_50px_rgba(234,179,8,0.3)] my-auto">
             
             <div class="text-xs text-yellow-500 font-bold tracking-[0.3em] uppercase mb-1">臺中市清水區西寧國小 • 電腦課鍵盤修煉證書</div>
-            <h1 id="result-title" class="text-4xl md:text-5xl font-black pixel-font text-yellow-400 mb-3 drop-shadow-md">VICTORY!</h1>
-            <p id="result-subtitle" class="text-sm text-gray-300 mb-4">成功守護西寧校園博學、群英與耕心樓！</p>
+            <h1 id="result-title" class="text-3xl md:text-4xl font-black pixel-font text-yellow-400 mb-2 drop-shadow-md">VICTORY!</h1>
+            <p id="result-subtitle" class="text-xs sm:text-sm text-gray-300 mb-3">成功守護西寧校園博學、群英與耕心樓！</p>
 
             <!-- Student Info & Progress Badge on Certificate -->
-            <div class="flex flex-wrap items-center justify-center gap-2 mb-4 text-xs">
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-3 text-xs">
                 <span id="cert-student-info" class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-cyan-300 font-bold">尚未填寫班級姓名</span>
                 <span id="cert-class-badge" class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 font-bold">🛡️ 博學聖騎士</span>
                 <span id="cert-progress-badge" class="px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-300 font-bold">進度：第 1 關</span>
@@ -650,33 +705,57 @@
             </div>
             
             <!-- Rank Badge -->
-            <div class="inline-flex items-center gap-3 bg-yellow-500/10 border border-yellow-500/40 px-6 py-2 rounded-full mb-6">
+            <div class="inline-flex items-center gap-3 bg-yellow-500/10 border border-yellow-500/40 px-5 py-1.5 rounded-full mb-4">
                 <span class="text-2xl">🎖️</span>
                 <span id="rank-badge" class="pixel-font text-xl font-black text-yellow-300">S 級 • 傳奇校園守護者</span>
             </div>
 
-            <!-- Stats Grid -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 text-left">
-                <div class="bg-white/5 p-4 rounded-xl border border-white/10 text-center">
+            <!-- Stats Grid (5 Columns with Grade-Calibrated 100-pt Score) -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5 text-left">
+                <div class="bg-white/5 p-3.5 rounded-xl border border-white/10 text-center">
                     <div class="text-xs text-gray-400 mb-1">⌨️ 打字速度</div>
                     <div id="stat-wpm" class="text-2xl font-black pixel-font text-yellow-400">38</div>
                     <div class="text-[10px] text-gray-500">WPM (字/分)</div>
                 </div>
-                <div class="bg-white/5 p-4 rounded-xl border border-white/10 text-center">
+                <div class="bg-white/5 p-3.5 rounded-xl border border-white/10 text-center">
                     <div class="text-xs text-gray-400 mb-1">🎯 準確率</div>
                     <div id="stat-acc" class="text-2xl font-black pixel-font text-green-400">96%</div>
                     <div class="text-[10px] text-gray-500">Accuracy</div>
                 </div>
-                <div class="bg-white/5 p-4 rounded-xl border border-white/10 text-center">
+                <div class="bg-white/5 p-3.5 rounded-xl border border-white/10 text-center">
                     <div class="text-xs text-gray-400 mb-1">⚡ 最高連擊</div>
                     <div id="stat-combo" class="text-2xl font-black pixel-font text-cyan-400">45</div>
                     <div class="text-[10px] text-gray-500">Max Combo</div>
                 </div>
-                <div class="bg-white/5 p-4 rounded-xl border border-white/10 text-center">
+                <div class="bg-white/5 p-3.5 rounded-xl border border-white/10 text-center">
                     <div class="text-xs text-gray-400 mb-1">🏆 最終總分</div>
-                    <div id="stat-score" class="text-lg md:text-xl font-black pixel-font text-purple-400">9500</div>
+                    <div id="stat-score" class="text-lg font-black pixel-font text-purple-400">9500</div>
                     <div class="text-[10px] text-gray-500">Score</div>
                 </div>
+                <div class="col-span-2 sm:col-span-1 bg-emerald-950/30 p-3.5 rounded-xl border border-emerald-400/40 text-center">
+                    <div class="text-xs text-emerald-300 font-bold mb-1">💯 建議評分</div>
+                    <div id="stat-school-grade" class="text-2xl font-black pixel-font text-emerald-400">95</div>
+                    <div id="stat-grade-standard" class="text-[10px] text-emerald-200/80">高年級標準</div>
+                </div>
+            </div>
+
+            <!-- 26-Key Personal Accuracy Heatmap -->
+            <div id="report-heatmap-box" class="bg-black/65 p-3.5 rounded-xl border border-white/10 mb-4 text-center">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[11px]">
+                    <span class="font-bold text-yellow-300">⌨️ 26 鍵個人指法熱力圖（點擊或移過按鍵查看明細）</span>
+                    <div class="flex items-center gap-2 text-[10px]">
+                        <span class="text-emerald-400 font-bold">■ 熟練(≥90%)</span>
+                        <span class="text-amber-400 font-bold">■ 待加強(70~89%)</span>
+                        <span class="text-red-400 font-bold">■ 弱點(&lt;70%)</span>
+                        <span class="text-slate-400">■ 未測</span>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-1 items-center my-1">
+                    <div id="hm-row-1" class="flex gap-1 items-center"></div>
+                    <div id="hm-row-2" class="flex gap-1 items-center"></div>
+                    <div id="hm-row-3" class="flex gap-1 items-center"></div>
+                </div>
+                <div id="heatmap-detail-text" class="text-[11px] text-cyan-300 font-mono mt-1.5">將滑鼠移至上方按鍵可檢視個別命中率</div>
             </div>
 
             <!-- Detailed Analysis & Key Diagnosis -->
@@ -734,14 +813,17 @@
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex flex-wrap gap-3 justify-center no-print">
-                <button onclick="returnToTitle()" class="rpg-btn btn-story px-5 py-3 text-white font-bold rounded pixel-font text-sm flex items-center gap-2">
+            <div class="flex flex-wrap gap-2.5 justify-center no-print">
+                <button onclick="returnToTitle()" class="rpg-btn btn-story px-4 py-3 text-white font-bold rounded pixel-font text-xs sm:text-sm flex items-center gap-1.5">
                     <span>↺</span> 再次挑戰
                 </button>
-                <button onclick="openLeaderboard(gameState.mode || 'all')" class="rpg-btn btn-infinite px-5 py-3 text-white font-bold rounded pixel-font text-sm flex items-center gap-2">
+                <button id="btn-weakness-drill" onclick="startWeaknessDrill()" class="rpg-btn btn-exam px-4 py-3 text-white font-bold rounded pixel-font text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>🎯</span> 特訓本局弱點鍵
+                </button>
+                <button onclick="openLeaderboard(gameState.mode || 'all')" class="rpg-btn btn-infinite px-4 py-3 text-white font-bold rounded pixel-font text-xs sm:text-sm flex items-center gap-1.5">
                     <span>🏆</span> 查看英雄榜
                 </button>
-                <button onclick="window.print()" class="rpg-btn btn-green px-5 py-3 text-white font-bold rounded pixel-font text-sm flex items-center gap-2">
+                <button onclick="window.print()" class="rpg-btn btn-green px-4 py-3 text-white font-bold rounded pixel-font text-xs sm:text-sm flex items-center gap-1.5">
                     <span>🖨️</span> 列印 / 截圖證書
                 </button>
             </div>
@@ -759,6 +841,9 @@
             <div class="flex flex-wrap justify-center items-center gap-2 mb-4">
                 <button id="lb-tab-all" onclick="switchLeaderboardMode('all')" class="px-4 py-1.5 rounded-full text-xs font-bold border border-yellow-400 bg-yellow-500 text-black cursor-pointer">
                     🌟 全部戰績
+                </button>
+                <button id="lb-tab-exam" onclick="switchLeaderboardMode('exam')" class="px-4 py-1.5 rounded-full text-xs font-bold border border-white/20 bg-gray-800 text-gray-300 hover:border-purple-400 cursor-pointer">
+                    ⏱️ 3分鐘檢定
                 </button>
                 <button id="lb-tab-story" onclick="switchLeaderboardMode('story')" class="px-4 py-1.5 rounded-full text-xs font-bold border border-white/20 bg-gray-800 text-gray-300 hover:border-blue-400 cursor-pointer">
                     ⚔️ 劇情戰役
@@ -780,7 +865,11 @@
                 <button onclick="loadLeaderboardData()" class="px-3 py-1.5 rounded-full text-xs font-bold border border-white/20 bg-gray-800 text-cyan-300 hover:border-cyan-400 cursor-pointer">
                     🔄 重新整理
                 </button>
+                <button id="lb-live-btn" onclick="toggleLeaderboardLive()" class="px-3 py-1.5 rounded-full text-xs font-bold border border-white/20 bg-gray-800 text-emerald-300 hover:border-emerald-400 cursor-pointer">
+                    📺 課堂實況輪播
+                </button>
             </div>
+            <div id="lb-live-banner" class="hidden mb-3 py-2 px-4 rounded-lg bg-gradient-to-r from-yellow-600/30 via-amber-500/30 to-yellow-600/30 border border-yellow-400 text-yellow-200 font-bold text-sm animate-pulse"></div>
 
             <div id="leaderboard-source-note" class="text-[11px] text-gray-400 mb-3"></div>
 
@@ -815,10 +904,11 @@
 
     <script>
         // --- Version & Configuration ---
-        const GAME_VERSION = "V3.0 PRO";
+        const GAME_VERSION = "V3.5 PRO";
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmHfUWmFdiZK1GO5M48KC9vbuaj6khsIQNwzY6Ny0XIZcOUyr68vkUPHTv4nq2oE2S/exec';
         const LOCAL_RANK_KEY = 'xining_guardian_ranks';
         const PROFILE_KEY = 'xining_guardian_profile';
+        const EXAM_DURATION_MS = 180000; // 3 Minutes Standardized Classroom Exam
         document.getElementById('version-display').innerText = GAME_VERSION;
 
         // --- Hero Classes & Blind Master Mode ---
@@ -869,6 +959,26 @@
 
         let selectedHeroClass = 'knight';
         let selectedBlindMode = false;
+        let selectedKeyScope = 'default';
+        let pendingDrillKeys = null;
+
+        const KEY_SCOPES = {
+            default: { id: 'default', label: '標準漸進', chars: null },
+            home: { id: 'home', label: '中排專練', chars: 'ASDFGHJKL' },
+            top_home: { id: 'top_home', label: '中+上排', chars: 'ASDFGHJKLQWERTYUIOP' },
+            bottom_focus: { id: 'bottom_focus', label: '下排特訓', chars: 'ASDFGHJKLZXCVBNM', focusChars: 'ZXCVBNM' },
+            full: { id: 'full', label: '全鍵位', chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' }
+        };
+
+        function selectKeyScope(scopeId) {
+            if (!KEY_SCOPES[scopeId]) return;
+            selectedKeyScope = scopeId;
+            Object.keys(KEY_SCOPES).forEach(k => {
+                const pill = document.getElementById(`scope-pill-${k}`);
+                if (pill) pill.classList.toggle('active', k === scopeId);
+            });
+            playSound('powerup');
+        }
 
         function selectHeroClass(classId) {
             if (!HERO_CLASSES[classId]) return;
@@ -994,13 +1104,13 @@
             document.querySelectorAll('.guide-key').forEach(el => el.classList.remove('key-target'));
             const hintEl = document.getElementById('active-finger-hint');
             let primaryChar = null;
-            let isParryUrgent = false;
+            let hintPrefix = '🎯 目標';
 
             if (gameState.bossFireball) {
                 const fbChar = gameState.bossFireball.word[gameState.bossFireball.typedIndex];
                 if (fbChar) {
                     primaryChar = fbChar;
-                    isParryUrgent = true;
+                    hintPrefix = '🔥 彈反急件';
                     const fbEl = document.getElementById(`kb-key-${fbChar}`);
                     if (fbEl) fbEl.classList.add('key-target');
                 }
@@ -1022,6 +1132,17 @@
                     }
                 });
             } else {
+                if (gameState.wordChest) {
+                    const wcChar = gameState.wordChest.word[gameState.wordChest.typedIndex];
+                    if (wcChar) {
+                        const wcEl = document.getElementById(`kb-key-${wcChar}`);
+                        if (wcEl) wcEl.classList.add('key-target');
+                        if (gameState.wordChest.typedIndex > 0 && !primaryChar) {
+                            primaryChar = wcChar;
+                            hintPrefix = '🎁 寶箱單字';
+                        }
+                    }
+                }
                 const activeEnemies = gameState.enemies
                     .filter(e => !e.isDying && e.y > 0)
                     .sort((a, b) => b.y - a.y)
@@ -1031,15 +1152,17 @@
                     const el = document.getElementById(`kb-key-${e.char}`);
                     if (el) el.classList.add('key-target');
                 });
+                if (!primaryChar && gameState.wordChest && gameState.wordChest.word[gameState.wordChest.typedIndex]) {
+                    primaryChar = gameState.wordChest.word[gameState.wordChest.typedIndex];
+                    hintPrefix = '🎁 寶箱單字';
+                }
             }
 
             if (hintEl) {
                 if (primaryChar) {
                     const fInfo = getFingerInfo(primaryChar);
                     const anchorNote = isAnchorKey(primaryChar) ? ' ⚓凸起定位' : '';
-                    hintEl.textContent = isParryUrgent
-                        ? `🔥 彈反急件 [${primaryChar}]：${fInfo.label}${anchorNote}`
-                        : `🎯 目標 [${primaryChar}]：${fInfo.label}${anchorNote}`;
+                    hintEl.textContent = `${hintPrefix} [${primaryChar}]：${fInfo.label}${anchorNote}`;
                 } else {
                     hintEl.textContent = '🖐️ 雙手就位 F / J';
                 }
@@ -1082,10 +1205,25 @@
             document.getElementById('mute-text').innerText = isAudioMuted ? '靜音中' : 'BGM/音效';
             if (isAudioMuted) {
                 stopBGM();
+                try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
             } else {
                 initAudio();
                 startBGM();
             }
+        }
+
+        function speakEnglishWord(word) {
+            if (isAudioMuted || !word) return;
+            try {
+                if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(String(word).toLowerCase());
+                    utter.lang = 'en-US';
+                    utter.rate = 0.9;
+                    utter.volume = 0.95;
+                    window.speechSynthesis.speak(utter);
+                }
+            } catch (e) {}
         }
 
         function toggleFullscreen() {
@@ -1385,6 +1523,17 @@
                 spawnRate: 1000,
                 targetKills: Infinity,
                 isInfinite: true
+            },
+            {
+                name: "標準檢定：3分鐘英打評量",
+                chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                desc: "180秒公平計時 • 自動換算電腦課成績",
+                monsterType: "skeleton",
+                color: "#c084fc",
+                enemySpeedBase: 1.55,
+                spawnRate: 920,
+                targetKills: Infinity,
+                isExam: true
             }
         ];
 
@@ -1411,15 +1560,118 @@
         const PARRY_WORDS_FULL = ["PARRY", "BLAZE", "METEOR", "STRIKE", "AEGIS", "COUNTER"];
 
         function pickParryWord(stage) {
+            const allowed = getActiveKeyPool(stage);
             let pool = PARRY_WORDS_FULL;
-            if (stage.chars === "ASDFGHJKL") {
+            if (allowed === "ASDFGHJKL") {
                 pool = PARRY_WORDS_HOME;
-            } else if (!stage.chars.includes("Z")) {
+            } else if (!allowed.includes("Z")) {
                 pool = PARRY_WORDS_TOP_HOME;
             }
-            const valid = pool.filter(w => w.split('').every(ch => stage.chars.includes(ch)));
+            const valid = pool.filter(w => w.split('').every(ch => allowed.includes(ch)));
             const list = valid.length > 0 ? valid : ["FLASH"];
             return list[Math.floor(Math.random() * list.length)];
+        }
+
+        // Elementary English Vocabulary Chest Pools (strictly partitioned by key row progression)
+        const VOCAB_HOME = [
+            { word: 'SALAD', zh: '沙拉' },
+            { word: 'GLASS', zh: '玻璃杯' },
+            { word: 'FLAG', zh: '旗子' },
+            { word: 'DAD', zh: '爸爸' },
+            { word: 'GLAD', zh: '高興的' },
+            { word: 'HALF', zh: '一半' },
+            { word: 'HALL', zh: '禮堂' },
+            { word: 'FALL', zh: '秋天' }
+        ];
+        const VOCAB_TOP_HOME = [
+            { word: 'APPLE', zh: '蘋果' },
+            { word: 'HAPPY', zh: '快樂的' },
+            { word: 'WATER', zh: '水' },
+            { word: 'WORLD', zh: '世界' },
+            { word: 'TREE', zh: '大樹' },
+            { word: 'WRITE', zh: '寫字' },
+            { word: 'SPORT', zh: '運動' },
+            { word: 'STUDY', zh: '讀書' },
+            { word: 'PARTY', zh: '派對' },
+            { word: 'FLOWER', zh: '花朵' }
+        ];
+        const VOCAB_FULL = [
+            { word: 'SCHOOL', zh: '學校' },
+            { word: 'MUSIC', zh: '音樂' },
+            { word: 'FRIEND', zh: '朋友' },
+            { word: 'BOOK', zh: '書本' },
+            { word: 'TIGER', zh: '老虎' },
+            { word: 'SMILE', zh: '微笑' },
+            { word: 'BRAVE', zh: '勇敢的' },
+            { word: 'DREAM', zh: '夢想' },
+            { word: 'CAMPUS', zh: '校園' },
+            { word: 'TEACHER', zh: '老師' },
+            { word: 'STUDENT', zh: '學生' },
+            { word: 'PENCIL', zh: '鉛筆' }
+        ];
+
+        function getActiveKeyPool(stage) {
+            if (gameState.drillKeys && gameState.drillKeys.length > 0) {
+                return Array.from(new Set(("ASDFGHJKL" + gameState.drillKeys.join('')).split(''))).join('');
+            }
+            const scope = KEY_SCOPES[gameState.keyScope || 'default'];
+            if (scope && scope.chars) {
+                return scope.chars;
+            }
+            if (stage && stage.isExam) {
+                if (gameState.examRemainingMs > 130000) return "ASDFGHJKL";
+                if (gameState.examRemainingMs > 70000) return "ASDFGHJKLQWERTYUIOP";
+                return "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            }
+            return stage ? stage.chars : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        }
+
+        function pickVocabItem(stage) {
+            const allowed = getActiveKeyPool(stage);
+            let combined = VOCAB_HOME;
+            if (allowed.includes("Z")) {
+                combined = [...VOCAB_FULL, ...VOCAB_TOP_HOME];
+            } else if (allowed.includes("Q")) {
+                combined = [...VOCAB_TOP_HOME, ...VOCAB_HOME];
+            }
+            const valid = combined.filter(v => v.word.split('').every(ch => allowed.includes(ch)));
+            const list = valid.length > 0 ? valid : VOCAB_HOME;
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        function createEmptyKeyStats() {
+            const map = {};
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('').forEach(k => {
+                map[k] = { hits: 0, misses: 0 };
+            });
+            return map;
+        }
+
+        function getPrimaryTargetChar() {
+            if (gameState.bossFireball && gameState.bossFireball.word[gameState.bossFireball.typedIndex]) {
+                return gameState.bossFireball.word[gameState.bossFireball.typedIndex];
+            }
+            if (gameState.boss) {
+                const locked = gameState.bossLockedPartId
+                    ? gameState.boss.parts.find(p => p.id === gameState.bossLockedPartId && !p.isDestroyed)
+                    : null;
+                if (locked && locked.word[locked.typedIndex]) return locked.word[locked.typedIndex];
+                const alive = gameState.boss.parts.find(p => !p.isDestroyed && p.word[p.typedIndex]);
+                if (alive) return alive.word[alive.typedIndex];
+                return null;
+            }
+            if (gameState.wordChest && gameState.wordChest.typedIndex > 0) {
+                const ch = gameState.wordChest.word[gameState.wordChest.typedIndex];
+                if (ch) return ch;
+            }
+            const lowEnemy = gameState.enemies
+                .filter(e => !e.isDying && e.y > 0)
+                .sort((a, b) => b.y - a.y)[0];
+            if (lowEnemy) return lowEnemy.char;
+            if (gameState.wordChest && gameState.wordChest.word[0]) {
+                return gameState.wordChest.word[0];
+            }
+            return null;
         }
 
         // --- Cheats ---
@@ -1436,6 +1688,8 @@
         let pauseStartedAt = 0;
         let stageClearTimer = null;
         let upgradeMenuTimer = null;
+        let lbLiveTimer = null;
+        let lastTopLeaderKey = null;
         let currentLeaderboardMode = 'all';
         let currentLeaderboardGrade = 'all';
         let hasSubmittedScore = false;
@@ -1446,11 +1700,17 @@
             mode: 'story',
             heroClass: 'knight',
             blindMode: false,
+            keyScope: 'default',
+            drillKeys: null,
+            examDurationMs: EXAM_DURATION_MS,
+            examRemainingMs: EXAM_DURATION_MS,
             currentStageIdx: 0,
             score: 0,
             enemies: [],
             particles: [],
             projectiles: [],
+            wordChest: null,
+            normalSpawnCount: 0,
             spawnTimer: 0,
             killsInStage: 0,
             stageClearing: false,
@@ -1494,6 +1754,7 @@
             correctKeystrokes: 0,
             mistakeKeystrokes: 0,
             missedKeysCount: {},
+            keyStats: createEmptyKeyStats(),
 
             // Cheats
             autoPlay: false,
@@ -1681,7 +1942,9 @@
                 kbBar.classList.add('flex');
             }
             
-            if (mode === 'infinite') {
+            if (mode === 'exam') {
+                startStage(5);
+            } else if (mode === 'infinite') {
                 startStage(4);
             } else {
                 startStage(0);
@@ -1712,17 +1975,26 @@
             }
 
             const cls = HERO_CLASSES[selectedHeroClass] || HERO_CLASSES.knight;
+            const normalizedMode = ['story', 'infinite', 'exam'].includes(mode) ? mode : 'story';
+            const activeDrill = Array.isArray(pendingDrillKeys) && pendingDrillKeys.length > 0 ? [...pendingDrillKeys] : null;
+            pendingDrillKeys = null;
 
             gameState = {
                 status: 'START',
-                mode: mode === 'infinite' ? 'infinite' : 'story',
+                mode: normalizedMode,
                 heroClass: cls.id,
                 blindMode: Boolean(selectedBlindMode),
+                keyScope: selectedKeyScope || 'default',
+                drillKeys: activeDrill,
+                examDurationMs: EXAM_DURATION_MS,
+                examRemainingMs: EXAM_DURATION_MS,
                 currentStageIdx: 0,
                 score: 0,
                 enemies: [],
                 particles: [],
                 projectiles: [],
+                wordChest: null,
+                normalSpawnCount: 0,
                 spawnTimer: 0,
                 killsInStage: 0,
                 stageClearing: false,
@@ -1734,7 +2006,7 @@
                 maxHp: cls.hp,
                 scoreMult: cls.scoreMult,
                 speedMult: 1.0,
-                shield: cls.startShield,
+                shield: normalizedMode === 'exam' ? false : cls.startShield,
                 feverThreshold: cls.feverThreshold,
                 runeChance: cls.runeChance,
                 frostBonus: cls.frostBonus,
@@ -1756,6 +2028,7 @@
                 correctKeystrokes: 0,
                 mistakeKeystrokes: 0,
                 missedKeysCount: {},
+                keyStats: createEmptyKeyStats(),
                 autoPlay: false,
                 autoPlayTimer: 0,
                 godMode: false,
@@ -1770,6 +2043,18 @@
             const blindBadge = document.getElementById('blind-hud-badge');
             if (blindBadge) {
                 blindBadge.classList.toggle('hidden', !gameState.blindMode);
+            }
+            const drillBadge = document.getElementById('drill-hud-badge');
+            if (drillBadge) {
+                if (gameState.drillKeys && gameState.drillKeys.length > 0) {
+                    drillBadge.innerText = `🎯 特訓: ${gameState.drillKeys.join(',')}`;
+                    drillBadge.classList.remove('hidden');
+                } else if (gameState.keyScope && gameState.keyScope !== 'default') {
+                    drillBadge.innerText = `⌨️ ${KEY_SCOPES[gameState.keyScope].label}`;
+                    drillBadge.classList.remove('hidden');
+                } else {
+                    drillBadge.classList.add('hidden');
+                }
             }
 
             document.getElementById('auto-mode-indicator').style.display = 'none';
@@ -1789,6 +2074,7 @@
             gameState.stageClearing = false;
             gameState.enemies = [];
             gameState.projectiles = [];
+            gameState.wordChest = null;
             gameState.boss = null;
             gameState.bossFireball = null;
             gameState.bossLockedPartId = null;
@@ -1930,7 +2216,23 @@
                 }
 
             } else if (!gameState.stageClearing) {
-                if (stage.isInfinite) {
+                if (stage.isExam) {
+                    gameState.examRemainingMs -= dt;
+                    if (gameState.examRemainingMs <= 0) {
+                        gameState.examRemainingMs = 0;
+                        updateHUD();
+                        victory();
+                        return;
+                    }
+                    const examSpawnRate = Math.max(460, stage.spawnRate - Math.min(340, gameState.killsInStage * 4));
+                    const examSpeedMod = 1 + Math.min(0.45, Math.floor(gameState.killsInStage / 20) * 0.05);
+                    gameState.spawnTimer -= dt;
+                    if (gameState.spawnTimer <= 0) {
+                        spawnEnemy(stage, examSpeedMod);
+                        gameState.spawnTimer = examSpawnRate;
+                    }
+                    updateHUD();
+                } else if (stage.isInfinite) {
                     const killsPerBoss = 30;
                     const dynamicSpawnRate = Math.max(380, stage.spawnRate - (gameState.killsInStage * 12));
                     const speedModifier = 1 + Math.floor(gameState.killsInStage / 10) * 0.05;
@@ -1938,6 +2240,7 @@
                     
                     if (gameState.killsInStage >= nextBossAt) {
                         if (gameState.enemies.length === 0) {
+                            gameState.wordChest = null;
                             gameState.bossWaveCount++;
                             spawnBoss(stage, true); 
                         }
@@ -1957,7 +2260,24 @@
                             gameState.spawnTimer = stage.spawnRate * (1 - ramp); 
                         }
                     } else if (gameState.enemies.length === 0) {
+                        gameState.wordChest = null;
                         spawnBoss(stage);
+                    }
+                }
+
+                // Update Golden Vocabulary Chest
+                if (gameState.wordChest) {
+                    if (gameState.frostTimer <= 0) {
+                        gameState.wordChest.y += (gameState.wordChest.speed * gameState.speedMult) * (dt / 16);
+                    }
+                    gameState.wordChest.wobble = (gameState.wordChest.wobble || 0) + dt * 0.006;
+                    if (gameState.wordChest.y > canvas.height - 74) {
+                        const remCh = gameState.wordChest.word[gameState.wordChest.typedIndex];
+                        if (remCh && gameState.keyStats[remCh]) {
+                            gameState.keyStats[remCh].misses++;
+                        }
+                        createFloatingText(gameState.wordChest.x, gameState.wordChest.y - 16, "📦 寶箱溜走了...", "#94a3b8", 16);
+                        gameState.wordChest = null;
                     }
                 }
 
@@ -1973,9 +2293,14 @@
 
                     // Reach threshold
                     if (e.y > canvas.height - 70) {
+                        if (gameState.keyStats[e.char]) {
+                            gameState.keyStats[e.char].misses++;
+                        }
+                        gameState.missedKeysCount[e.char] = (gameState.missedKeysCount[e.char] || 0) + 1;
                         takeDamage(12);
                         gameState.enemies.splice(i, 1);
                         shakeScreen();
+                        if (gameState.status !== 'PLAYING') return;
                     }
                 }
             }
@@ -2050,13 +2375,61 @@
             }
         }
 
+        function pickEnemyChar(stage) {
+            if (gameState.drillKeys && gameState.drillKeys.length > 0) {
+                if (Math.random() < 0.65) {
+                    return gameState.drillKeys[Math.floor(Math.random() * gameState.drillKeys.length)];
+                }
+                return "ASDFGHJKL".charAt(Math.floor(Math.random() * 9));
+            }
+            const scopeObj = KEY_SCOPES[gameState.keyScope || 'default'];
+            if (scopeObj && scopeObj.focusChars && Math.random() < 0.65) {
+                return scopeObj.focusChars.charAt(Math.floor(Math.random() * scopeObj.focusChars.length));
+            }
+            const pool = getActiveKeyPool(stage);
+            return pool.charAt(Math.floor(Math.random() * pool.length));
+        }
+
+        function spawnWordChest(stage) {
+            if (gameState.wordChest || gameState.boss || gameState.stageClearing) return;
+            const item = pickVocabItem(stage);
+            const x = Math.random() * (canvas.width - 220) + 110;
+            gameState.wordChest = {
+                x: x,
+                y: -36,
+                word: item.word,
+                zh: item.zh,
+                typedIndex: 0,
+                speed: 0.72,
+                wobble: 0
+            };
+        }
+
+        function completeWordChest() {
+            if (!gameState.wordChest) return;
+            const chest = gameState.wordChest;
+            gameState.wordChest = null;
+            playSound('fever');
+            speakEnglishWord(chest.word);
+            const pts = Math.round(350 * getEffectiveScoreMult());
+            gameState.score += pts;
+            gameState.killsInStage++;
+            if (gameState.mode !== 'exam') {
+                gameState.hp = Math.min(gameState.maxHp, gameState.hp + 8);
+            }
+            createParticles(chest.x, chest.y, '#facc15');
+            createParticles(chest.x, chest.y, '#34d399');
+            createFloatingText(chest.x, chest.y - 20, `🎁 ${chest.word} (${chest.zh}) 🔊 +${pts}`, "#fde047", 22);
+            updateHUD();
+        }
+
         function spawnEnemy(stage, speedMod = 1.0) {
-            const char = stage.chars.charAt(Math.floor(Math.random() * stage.chars.length));
+            const char = pickEnemyChar(stage);
             const x = Math.random() * (canvas.width - 120) + 60;
             const speed = (stage.enemySpeedBase + (Math.random() * 0.4)) * gameState.speedMult * speedMod;
             
             let rune = null;
-            if (Math.random() < (gameState.runeChance || 0.12)) {
+            if (gameState.mode !== 'exam' && Math.random() < (gameState.runeChance || 0.12)) {
                 const runePool = ['frost', 'bomb', 'potion'];
                 rune = runePool[Math.floor(Math.random() * runePool.length)];
             }
@@ -2072,6 +2445,11 @@
                 monsterType: stage.monsterType,
                 id: Math.random()
             });
+
+            gameState.normalSpawnCount = (gameState.normalSpawnCount || 0) + 1;
+            if (gameState.normalSpawnCount % 8 === 0 && !gameState.wordChest && !gameState.boss) {
+                spawnWordChest(stage);
+            }
         }
 
         function spawnBoss(stage, isInfinite = false) {
@@ -2262,13 +2640,21 @@
                 if (inputHistory.length > 50) inputHistory = inputHistory.slice(-50);
                 
                 if (inputHistory.endsWith(CHEAT_CODE_AUTO)) {
+                    inputHistory = '';
+                    if (gameState.mode === 'exam') {
+                        createFloatingText(canvas.width/2, canvas.height/2, "⚠️ 檢定考模式禁止密技!", "#f87171", 26);
+                        return;
+                    }
                     activateAutoCheat();
-                    inputHistory = ''; 
                     return; 
                 }
                 if (inputHistory.endsWith(CHEAT_CODE_GOD)) {
+                    inputHistory = '';
+                    if (gameState.mode === 'exam') {
+                        createFloatingText(canvas.width/2, canvas.height/2, "⚠️ 檢定考模式禁止密技!", "#f87171", 26);
+                        return;
+                    }
                     activateGodCheat();
-                    inputHistory = ''; 
                     return; 
                 }
             }
@@ -2359,7 +2745,7 @@
                 return;
             }
 
-            // Normal Enemy Combat
+            // Normal Enemy & Golden Vocabulary Chest Combat
             let targetIdx = -1;
             let maxY = -1000;
 
@@ -2371,6 +2757,30 @@
                     }
                 }
             });
+
+            const chestMatches = Boolean(
+                gameState.wordChest && gameState.wordChest.word[gameState.wordChest.typedIndex] === key
+            );
+            const preferChest = chestMatches && (
+                gameState.wordChest.typedIndex > 0 || targetIdx === -1 || maxY < canvas.height - 190
+            );
+
+            if (preferChest) {
+                registerCorrectHit(key);
+                highlightGuideKey(key, true);
+                if (isAnchorKey(key) && gameState.anchorHeal && gameState.mode !== 'exam') {
+                    gameState.hp = Math.min(gameState.maxHp, gameState.hp + 2);
+                }
+                gameState.wordChest.typedIndex++;
+                shootProjectile(gameState.wordChest.x, gameState.wordChest.y, '#facc15');
+                playSound(isAnchorKey(key) ? 'anchor_chime' : 'shoot', { combo: gameState.combo });
+                if (gameState.wordChest.typedIndex >= gameState.wordChest.word.length) {
+                    completeWordChest();
+                } else {
+                    updateHUD();
+                }
+                return;
+            }
 
             if (targetIdx !== -1) {
                 registerCorrectHit(key);
@@ -2385,7 +2795,7 @@
                 let earnedScore = Math.round(100 * getEffectiveScoreMult());
                 if (isAnchorKey(key)) {
                     earnedScore += Math.round(50 * (gameState.blindMode ? 1.25 : 1));
-                    if (gameState.anchorHeal) {
+                    if (gameState.anchorHeal && gameState.mode !== 'exam') {
                         gameState.hp = Math.min(gameState.maxHp, gameState.hp + 2);
                     }
                     playSound('anchor_chime');
@@ -2404,6 +2814,9 @@
 
         function registerCorrectHit(key) {
             gameState.correctKeystrokes++;
+            if (key && gameState.keyStats && gameState.keyStats[key]) {
+                gameState.keyStats[key].hits++;
+            }
             gameState.consecutiveMisses = 0;
             gameState.combo++;
             
@@ -2460,13 +2873,29 @@
         }
 
         function registerMistake(key, customText = null) {
+            const intended = getPrimaryTargetChar();
             gameState.mistakeKeystrokes++;
             gameState.consecutiveMisses++;
             gameState.missedKeysCount[key] = (gameState.missedKeysCount[key] || 0) + 1;
+            if (key && gameState.keyStats && gameState.keyStats[key]) {
+                gameState.keyStats[key].misses++;
+            }
+            if (intended && intended !== key && gameState.keyStats && gameState.keyStats[intended]) {
+                gameState.keyStats[intended].misses++;
+                gameState.missedKeysCount[intended] = (gameState.missedKeysCount[intended] || 0) + 1;
+            }
             
             if (gameState.combo > 0) {
                 gameState.combo = 0;
                 document.getElementById('combo-badge').classList.add('hidden');
+            }
+
+            if (gameState.mode === 'exam') {
+                gameState.score = Math.max(0, gameState.score - 25);
+                playSound('miss');
+                createFloatingText(canvas.width/2, canvas.height/2 + 120, "失誤 -25", "#ef4444", 24, true);
+                updateHUD();
+                return;
             }
 
             const dmg = Math.min(3, gameState.consecutiveMisses);
@@ -2490,6 +2919,19 @@
         }
 
         function takeDamage(amount) {
+            if (gameState.mode === 'exam') {
+                if (amount >= 10) {
+                    gameState.score = Math.max(0, gameState.score - 60);
+                    if (gameState.combo > 0) {
+                        gameState.combo = 0;
+                        document.getElementById('combo-badge').classList.add('hidden');
+                    }
+                    playSound('damage');
+                    createFloatingText(canvas.width/2, canvas.height/2 + 60, "漏擊扣分 -60", "#f87171", 22, true);
+                    updateHUD();
+                }
+                return;
+            }
             if (amount >= 10 && gameState.invincibleTimer > 0) return;
 
             if (gameState.godMode) {
@@ -2884,6 +3326,43 @@
                 ctx.restore();
             }
 
+            // Golden English Vocabulary Chest
+            if (gameState.wordChest) {
+                const wc = gameState.wordChest;
+                const cw = 16;
+                const boxW = Math.max(116, wc.word.length * cw + 22);
+                const boxH = 44;
+                const bob = Math.sin(wc.wobble || 0) * 3;
+                const wy = wc.y + bob;
+
+                ctx.save();
+                ctx.shadowBlur = 22;
+                ctx.shadowColor = '#facc15';
+                ctx.fillStyle = '#451a03';
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(wc.x - boxW / 2, wy - boxH / 2, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.font = "bold 11px 'Noto Sans TC', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(maskLetters ? "🎁 英語寶箱：???" : `🎁 英語寶箱：${wc.zh} 🔊`, wc.x, wy - boxH / 2 - 8);
+
+                ctx.font = "bold 16px 'Press Start 2P'";
+                ctx.textBaseline = "middle";
+                const sx = wc.x - (wc.word.length * cw) / 2 + 8;
+                for (let i = 0; i < wc.word.length; i++) {
+                    const ch = maskLetters ? '?' : wc.word[i];
+                    ctx.fillStyle = i < wc.typedIndex ? '#4ade80' : (i === wc.typedIndex ? '#facc15' : '#fef3c7');
+                    ctx.fillText(ch, sx + i * cw, wy + 2);
+                }
+                ctx.restore();
+            }
+
             // Enemies (Color-coded by Row + Anchor Key Bump)
             gameState.enemies.forEach(e => {
                 const boxSize = 54;
@@ -3000,7 +3479,7 @@
         function createFloatingText(x, y, text, color, size, isDamage = false) {
             const el = document.createElement('div');
             el.innerText = text;
-            el.className = isDamage ? 'damage-text pixel-font' : 'pixel-font';
+            el.className = isDamage ? 'floating-fx-text damage-text pixel-font' : 'floating-fx-text pixel-font';
             el.style.position = 'absolute';
             el.style.left = x + 'px';
             el.style.top = y + 'px';
@@ -3025,15 +3504,33 @@
             setTimeout(() => el.remove(), 950);
         }
 
+        function formatCountdownMMSS(ms) {
+            const totalSec = Math.max(0, Math.ceil(ms / 1000));
+            const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const ss = String(totalSec % 60).padStart(2, '0');
+            return `${mm}:${ss}`;
+        }
+
         function updateHUD() {
-            const hpPercent = Math.max(0, Math.min(100, (gameState.hp / gameState.maxHp) * 100));
             const bar = document.getElementById('hp-bar');
-            bar.style.width = hpPercent + '%';
-            document.getElementById('hp-text').innerText = `${Math.ceil(gameState.hp)}/${gameState.maxHp}`;
+            const hpLabel = document.getElementById('hp-label-text');
+            if (gameState.mode === 'exam') {
+                const timePct = Math.max(0, Math.min(100, (gameState.examRemainingMs / gameState.examDurationMs) * 100));
+                bar.style.width = timePct + '%';
+                bar.className = 'h-full bg-gradient-to-r from-purple-700 to-cyan-400 transition-all duration-150';
+                if (hpLabel) hpLabel.innerText = '⏱️ 檢定倒數';
+                document.getElementById('hp-text').innerText = formatCountdownMMSS(gameState.examRemainingMs);
+            } else {
+                const hpPercent = Math.max(0, Math.min(100, (gameState.hp / gameState.maxHp) * 100));
+                bar.style.width = hpPercent + '%';
+                bar.className = 'h-full bg-gradient-to-r from-red-800 to-red-500 transition-all duration-300';
+                if (hpLabel) hpLabel.innerText = 'HP';
+                document.getElementById('hp-text').innerText = `${Math.ceil(gameState.hp)}/${gameState.maxHp}`;
+            }
             
             const shieldIndicator = document.getElementById('shield-indicator');
             if (shieldIndicator) {
-                shieldIndicator.classList.toggle('hidden', !gameState.shield);
+                shieldIndicator.classList.toggle('hidden', !gameState.shield || gameState.mode === 'exam');
             }
 
             const stage = LEVELS[gameState.currentStageIdx];
@@ -3043,7 +3540,10 @@
                 document.getElementById('progress-text').innerText = "BOSS";
                 document.getElementById('progress-text').classList.add('text-red-500', 'animate-pulse');
             } else {
-                if (stage.isInfinite) {
+                if (stage.isExam) {
+                    document.getElementById('progress-text').innerText = `擊破 ${gameState.killsInStage}`;
+                    document.getElementById('progress-text').classList.remove('text-red-500', 'animate-pulse');
+                } else if (stage.isInfinite) {
                     document.getElementById('progress-text').innerText = `KILLS: ${gameState.killsInStage}`;
                     document.getElementById('progress-text').classList.remove('text-red-500', 'animate-pulse');
                 } else {
@@ -3081,8 +3581,11 @@
             if (stageClearTimer) { clearTimeout(stageClearTimer); stageClearTimer = null; }
             if (upgradeMenuTimer) { clearTimeout(upgradeMenuTimer); upgradeMenuTimer = null; }
             if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+            document.querySelectorAll('.floating-fx-text').forEach(el => el.remove());
             gameState.boss = null;
             gameState.bossFireball = null;
+            gameState.wordChest = null;
             gameState.stageClearing = false;
             isComposing = false;
             isImePaused = false;
@@ -3121,16 +3624,138 @@
             renderReportCard(true);
         }
 
+        function calcSchoolGradeScore(wpm, accuracy, gradeVal, mode, isVictory, currentStageIdx) {
+            let targetWpm = 32;
+            let standardLabel = '高年級 32 WPM 標準';
+            if (gradeVal === '1' || gradeVal === '2') {
+                targetWpm = 16;
+                standardLabel = '低年級 16 WPM 標準';
+            } else if (gradeVal === '3' || gradeVal === '4') {
+                targetWpm = 24;
+                standardLabel = '中年級 24 WPM 標準';
+            }
+            const netWpm = wpm * (accuracy / 100);
+            const basePts = (mode === 'exam' || isVictory) ? 50 : (36 + Math.min(12, (currentStageIdx || 0) * 4));
+            const accPts = accuracy >= 50
+                ? Math.round(((accuracy - 50) / 50) * 25)
+                : Math.round((accuracy / 50) * 10);
+            const speedPts = Math.min(25, Math.round((netWpm / targetWpm) * 25));
+            let score100 = Math.min(100, Math.max(0, basePts + accPts + speedPts));
+            if (accuracy < 65) {
+                score100 = Math.min(score100, 68);
+            }
+            return { score100, standardLabel, targetWpm };
+        }
+
+        function renderReportHeatmap() {
+            const r1 = document.getElementById('hm-row-1');
+            const r2 = document.getElementById('hm-row-2');
+            const r3 = document.getElementById('hm-row-3');
+            const detailEl = document.getElementById('heatmap-detail-text');
+            if (!r1 || !r2 || !r3) return;
+            r1.innerHTML = ''; r2.innerHTML = ''; r3.innerHTML = '';
+
+            const buildRow = (container, keys) => {
+                keys.forEach(k => {
+                    const st = (gameState.keyStats && gameState.keyStats[k]) || { hits: 0, misses: 0 };
+                    const total = st.hits + st.misses;
+                    const acc = total > 0 ? Math.round((st.hits / total) * 100) : null;
+
+                    const el = document.createElement('div');
+                    el.className = 'heatmap-key';
+                    el.dataset.key = k;
+                    if (acc === null) {
+                        el.style.backgroundColor = '#1e293b';
+                        el.style.borderColor = '#334155';
+                        el.style.color = '#64748b';
+                    } else if (acc >= 90) {
+                        el.style.backgroundColor = '#064e3b';
+                        el.style.borderColor = '#34d399';
+                        el.style.color = '#a7f3d0';
+                    } else if (acc >= 70) {
+                        el.style.backgroundColor = '#78350f';
+                        el.style.borderColor = '#fbbf24';
+                        el.style.color = '#fde68a';
+                    } else {
+                        el.style.backgroundColor = '#7f1d1d';
+                        el.style.borderColor = '#f87171';
+                        el.style.color = '#fecaca';
+                    }
+
+                    const kSpan = document.createElement('span');
+                    kSpan.textContent = k;
+                    const subSpan = document.createElement('span');
+                    subSpan.style.fontSize = '6px';
+                    subSpan.style.marginTop = '1px';
+                    subSpan.textContent = acc === null ? '-' : `${acc}%`;
+                    el.append(kSpan, subSpan);
+
+                    const showInfo = () => {
+                        if (!detailEl) return;
+                        const fInfo = getFingerInfo(k);
+                        if (acc === null) {
+                            detailEl.textContent = `[${k}]（${fInfo.label}）：本局未出現測試紀錄`;
+                        } else {
+                            detailEl.textContent = `[${k}]（${fInfo.label}）：命中 ${st.hits} 次 / 失誤 ${st.misses} 次 • 熟練度 ${acc}%`;
+                        }
+                    };
+                    el.addEventListener('mouseenter', showInfo);
+                    el.addEventListener('click', showInfo);
+                    container.appendChild(el);
+
+                    if (SPLIT_AFTER_KEYS.has(k)) {
+                        const split = document.createElement('div');
+                        split.className = 'kb-hand-split';
+                        container.appendChild(split);
+                    }
+                });
+            };
+
+            buildRow(r1, ROW_1_KEYS);
+            buildRow(r2, ROW_2_KEYS);
+            buildRow(r3, ROW_3_KEYS);
+            if (detailEl) {
+                detailEl.textContent = '將滑鼠移至或點擊上方按鍵可檢視個別命中率';
+            }
+        }
+
+        function getWeakKeysForDrill() {
+            const list = [];
+            Object.entries(gameState.keyStats || {}).forEach(([k, st]) => {
+                if (st.misses > 0) {
+                    const total = st.hits + st.misses;
+                    const missRate = total > 0 ? st.misses / total : 1;
+                    list.push({ k, misses: st.misses, missRate });
+                }
+            });
+            list.sort((a, b) => (b.missRate - a.missRate) || (b.misses - a.misses));
+            if (list.length > 0) {
+                return list.slice(0, 5).map(x => x.k);
+            }
+            return ['Z', 'X', 'C', 'V', 'B'];
+        }
+
+        function startWeaknessDrill() {
+            pendingDrillKeys = getWeakKeysForDrill();
+            startGame('infinite');
+        }
+
         function renderReportCard(isVictory) {
             gameState.endTime = performance.now();
-            const activeMs = Math.max(1000, gameState.endTime - gameState.startTime - gameState.pausedDurationMs);
+            const activeMs = gameState.mode === 'exam'
+                ? Math.max(1000, gameState.examDurationMs - gameState.examRemainingMs)
+                : Math.max(1000, gameState.endTime - gameState.startTime - gameState.pausedDurationMs);
             const durationSec = Math.max(1, Math.round(activeMs / 1000));
             const durationMin = durationSec / 60;
 
             const titleEl = document.getElementById('result-title');
             const subtitleEl = document.getElementById('result-subtitle');
             
-            if (isVictory) {
+            if (gameState.mode === 'exam') {
+                titleEl.innerText = "EXAM COMPLETE!";
+                titleEl.className = "text-3xl md:text-5xl font-black pixel-font text-purple-300 mb-3 drop-shadow-md";
+                subtitleEl.innerText = "3 分鐘標準英打檢定完成！以下為你的指法熱力診斷與電腦課建議評分：";
+            } else if (isVictory) {
                 titleEl.innerText = "LEGENDARY!";
                 titleEl.className = "text-4xl md:text-5xl font-black pixel-font text-yellow-400 mb-3 drop-shadow-md";
                 subtitleEl.innerText = "全校守護達成！你已成為西寧傳奇鍵盤勇者！";
@@ -3167,26 +3792,49 @@
             document.getElementById('stat-hits-misses').innerText = `${gameState.correctKeystrokes} 次命中 / ${gameState.mistakeKeystrokes} 次失誤`;
 
             const entries = Object.entries(gameState.missedKeysCount).sort((a,b) => b[1] - a[1]);
+            const drillBtn = document.getElementById('btn-weakness-drill');
             if (entries.length === 0) {
                 document.getElementById('stat-top-mistakes').innerText = '零失誤（神級指法！）';
                 document.getElementById('stat-top-mistakes').className = 'font-mono text-green-400 font-bold text-sm';
+                if (drillBtn) drillBtn.innerHTML = '<span>🎯</span> 下排進階特訓';
             } else {
                 const top3 = entries.slice(0, 3).map(e => `${e[0]} (${e[1]}次)`).join('、');
                 document.getElementById('stat-top-mistakes').innerText = top3;
                 document.getElementById('stat-top-mistakes').className = 'font-mono text-yellow-300 font-bold text-sm';
+                if (drillBtn) drillBtn.innerHTML = `<span>🎯</span> 特訓弱點 (${entries.slice(0, 3).map(e => e[0]).join(',')})`;
             }
 
-            const stageProgress = gameState.mode === 'infinite'
-                ? `無限波次 ${gameState.bossWaveCount + 1}`
-                : (isVictory ? '全破 (4/4)' : `第 ${gameState.currentStageIdx + 1} 關陣亡`);
+            renderReportHeatmap();
+
+            let savedProfile = {};
+            try {
+                savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {};
+            } catch (e) {}
+
+            const initEval = calcSchoolGradeScore(
+                wpm, accuracy, savedProfile.grade || '', gameState.mode, isVictory, gameState.currentStageIdx
+            );
+            const scopeNote = (gameState.keyScope && gameState.keyScope !== 'default')
+                ? `[${KEY_SCOPES[gameState.keyScope].label}]`
+                : '';
+
+            const stageProgress = gameState.mode === 'exam'
+                ? `3分檢定 ${initEval.score100}分${scopeNote}`
+                : (gameState.mode === 'infinite'
+                    ? `無限波次 ${gameState.bossWaveCount + 1}${scopeNote}`
+                    : (isVictory ? `全破 (4/4)${scopeNote}` : `第 ${gameState.currentStageIdx + 1} 關陣亡${scopeNote}`));
 
             // Prepare leaderboard submission state
             lastReportStats = {
                 mode: gameState.mode || 'story',
+                isVictory: Boolean(isVictory),
+                currentStageIdx: gameState.currentStageIdx,
+                scopeNote: scopeNote,
                 score: gameState.score,
                 wpm: wpm,
                 accuracy: accuracy,
                 maxCombo: gameState.maxCombo,
+                schoolScore: initEval.score100,
                 stageProgress: stageProgress,
                 durationSec: durationSec,
                 rank: rank,
@@ -3211,11 +3859,6 @@
             const nameInput = document.getElementById('player-name-input');
             const submitBtn = document.getElementById('submit-score-btn');
             const submitStatus = document.getElementById('submit-status');
-
-            let savedProfile = {};
-            try {
-                savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {};
-            } catch (e) {}
 
             if (gradeEl) gradeEl.value = savedProfile.grade || '';
             if (classEl) classEl.value = savedProfile.classNo || '';
@@ -3272,6 +3915,27 @@
 
             const grade = gradeEl ? gradeEl.value : '';
             const isGuest = grade === 'guest';
+
+            if (lastReportStats) {
+                const evalRes = calcSchoolGradeScore(
+                    lastReportStats.wpm,
+                    lastReportStats.accuracy,
+                    grade,
+                    lastReportStats.mode,
+                    lastReportStats.isVictory,
+                    lastReportStats.currentStageIdx
+                );
+                lastReportStats.schoolScore = evalRes.score100;
+                const sgEl = document.getElementById('stat-school-grade');
+                const sgStdEl = document.getElementById('stat-grade-standard');
+                if (sgEl) sgEl.innerText = `${evalRes.score100}`;
+                if (sgStdEl) sgStdEl.innerText = evalRes.standardLabel;
+                if (lastReportStats.mode === 'exam') {
+                    lastReportStats.stageProgress = `3分檢定 ${evalRes.score100}分${lastReportStats.scopeNote || ''}`;
+                    const progBadge = document.getElementById('cert-progress-badge');
+                    if (progBadge) progBadge.innerText = `進度：${lastReportStats.stageProgress}`;
+                }
+            }
 
             if (classEl) {
                 classEl.disabled = isGuest || Boolean(lastReportStats && lastReportStats.usedCheat) || hasSubmittedScore;
@@ -3486,7 +4150,7 @@
         }
 
         function updateLeaderboardTabStyles() {
-            ['all', 'story', 'infinite'].forEach(m => {
+            ['all', 'exam', 'story', 'infinite'].forEach(m => {
                 const btn = document.getElementById(`lb-tab-${m}`);
                 if (!btn) return;
                 if (m === currentLeaderboardMode) {
@@ -3499,20 +4163,51 @@
             if (gradeSel) gradeSel.value = currentLeaderboardGrade;
         }
 
+        function stopLeaderboardLive() {
+            if (lbLiveTimer) {
+                clearInterval(lbLiveTimer);
+                lbLiveTimer = null;
+            }
+            const btn = document.getElementById('lb-live-btn');
+            if (btn) {
+                btn.innerText = '📺 課堂實況輪播';
+                btn.className = 'px-3 py-1.5 rounded-full text-xs font-bold border border-white/20 bg-gray-800 text-emerald-300 hover:border-emerald-400 cursor-pointer';
+            }
+            const banner = document.getElementById('lb-live-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function toggleLeaderboardLive() {
+            if (lbLiveTimer) {
+                stopLeaderboardLive();
+                return;
+            }
+            lastTopLeaderKey = null;
+            const btn = document.getElementById('lb-live-btn');
+            if (btn) {
+                btn.innerText = '🟢 實況投影中 (15s)';
+                btn.className = 'px-3 py-1.5 rounded-full text-xs font-bold border border-emerald-400 bg-emerald-600 text-white cursor-pointer';
+            }
+            loadLeaderboardData(true);
+            lbLiveTimer = setInterval(() => loadLeaderboardData(true), 15000);
+        }
+
         function switchLeaderboardMode(mode) {
             currentLeaderboardMode = mode;
+            lastTopLeaderKey = null;
             updateLeaderboardTabStyles();
             loadLeaderboardData();
         }
 
         function switchLeaderboardGrade(grade) {
             currentLeaderboardGrade = grade || 'all';
+            lastTopLeaderKey = null;
             updateLeaderboardTabStyles();
             loadLeaderboardData();
         }
 
         function openLeaderboard(mode = 'all', grade = 'all') {
-            currentLeaderboardMode = ['story', 'infinite'].includes(mode) ? mode : 'all';
+            currentLeaderboardMode = ['story', 'infinite', 'exam'].includes(mode) ? mode : 'all';
             currentLeaderboardGrade = ['1', '2', '3', '4', '5', '6', 'guest'].includes(grade) ? grade : 'all';
             updateLeaderboardTabStyles();
             const screen = document.getElementById('leaderboard-screen');
@@ -3522,26 +4217,44 @@
         }
 
         function closeLeaderboard() {
+            stopLeaderboardLive();
             const screen = document.getElementById('leaderboard-screen');
             screen.classList.add('hidden');
             screen.classList.remove('flex');
         }
 
-        async function loadLeaderboardData() {
+        async function loadLeaderboardData(isLiveTick = false) {
             const tbody = document.getElementById('leaderboard-body');
             const note = document.getElementById('leaderboard-source-note');
             if (!tbody) return;
 
-            tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-gray-400">正在載入英雄榜...</td></tr>';
-            if (note) note.innerText = '';
+            if (!isLiveTick) {
+                tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-gray-400">正在載入英雄榜...</td></tr>';
+                if (note) note.innerText = '';
+            }
 
             const { ranks, fromCloud } = await fetchLeaderboard(currentLeaderboardMode, currentLeaderboardGrade);
             tbody.innerHTML = '';
 
             if (note) {
-                note.innerText = fromCloud
+                const liveTag = lbLiveTimer ? ' • 🟢 每 15 秒自動同步中' : '';
+                note.innerText = (fromCloud
                     ? '☁️ 資料來源：Google 雲端試算表即時排行（前 30 名）'
-                    : '💾 目前顯示本機瀏覽器紀錄（離線模式）';
+                    : '💾 目前顯示本機瀏覽器紀錄（離線模式）') + liveTag;
+            }
+
+            if (ranks && ranks.length > 0 && lbLiveTimer) {
+                const top = ranks[0];
+                const topKey = `${top.gradeClass}|${top.seatNo}|${top.name}|${top.score}`;
+                if (lastTopLeaderKey && lastTopLeaderKey !== topKey) {
+                    const banner = document.getElementById('lb-live-banner');
+                    if (banner) {
+                        banner.textContent = `🎉 捷報！恭喜 ${top.gradeClass || ''} ${top.name || '勇者'} 以 ${top.score} 分（${top.wpm} WPM）榮登目前榜首！`;
+                        banner.classList.remove('hidden');
+                    }
+                    playSound('fever');
+                }
+                lastTopLeaderKey = topKey;
             }
 
             if (!ranks || ranks.length === 0) {
@@ -3575,7 +4288,7 @@
                 const classSeatLabel = r.gradeClass && r.gradeClass !== '訪客'
                     ? `${r.gradeClass}${r.seatNo && r.seatNo !== '-' ? ' ' + r.seatNo + '號' : ''}`
                     : (r.gradeClass || '訪客');
-                const modeLabel = r.mode === 'infinite' ? '🔥 無限' : '⚔️ 劇情';
+                const modeLabel = r.mode === 'exam' ? '⏱️ 檢定' : (r.mode === 'infinite' ? '🔥 無限' : '⚔️ 劇情');
                 const accVal = r.accuracy !== undefined && r.accuracy !== null ? `${r.accuracy}%` : '-';
 
                 tr.append(
