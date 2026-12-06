@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>西寧校園守護者 - 勇者攻城篇 V2.0 PRO (色彩指法加強版)</title>
+    <title>西寧校園守護者 - 勇者攻城篇 V3.0 PRO (十指盲打職業版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@500;700;900&display=swap');
@@ -299,6 +299,33 @@
         .guide-key.key-target {
             animation: keyPing 0.8s infinite alternate;
         }
+        .guide-key .finger-dot {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 5px;
+            height: 5px;
+            border-radius: 9999px;
+            opacity: 0.9;
+        }
+        .kb-hand-split {
+            width: 2px;
+            height: 24px;
+            background: linear-gradient(to bottom, transparent, rgba(250, 204, 21, 0.75), transparent);
+            margin: 0 3px;
+            align-self: center;
+            border-radius: 2px;
+        }
+        .hero-class-card {
+            transition: all 0.18s ease;
+            cursor: pointer;
+        }
+        .hero-class-card.selected {
+            border-color: #facc15 !important;
+            background: rgba(234, 179, 8, 0.16) !important;
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+            transform: translateY(-2px);
+        }
         @keyframes keyPing {
             0% { transform: scale(1); filter: brightness(1); }
             100% { transform: scale(1.15); filter: brightness(1.6); }
@@ -342,8 +369,11 @@
     <!-- Canvas Layer -->
     <canvas id="game-canvas"></canvas>
 
-    <!-- Top Right Controls (Sound, Fullscreen) -->
+    <!-- Top Right Controls (Pause, Sound, Fullscreen) -->
     <div class="fixed top-3 right-3 z-50 flex items-center gap-2">
+        <button id="btn-pause" onclick="togglePause()" class="top-btn hidden items-center gap-1 border-yellow-500/40 text-yellow-300">
+            <span>⏸️</span> <span>暫停 (Esc)</span>
+        </button>
         <button id="btn-mute" onclick="toggleAudio()" class="top-btn flex items-center gap-1">
             <span id="mute-icon">🔊</span> <span id="mute-text">BGM/音效</span>
         </button>
@@ -351,87 +381,117 @@
     </div>
 
     <!-- UI Overlay: Start Screen (Hero Siege Theme) -->
-    <div id="start-screen" class="ui-layer siege-bg z-40 pointer-events-auto">
+    <div id="start-screen" class="ui-layer siege-bg z-40 pointer-events-auto overflow-y-auto py-4">
         <div class="castle-silhouette"></div>
         <div id="fire-container" class="absolute w-full h-full pointer-events-none"></div>
 
-        <div class="relative z-10 text-center flex flex-col items-center max-w-4xl px-4">
-            <div class="mb-2 text-yellow-500 font-bold tracking-[0.4em] text-xs uppercase pixel-font">Xining Typing RPG • V2.0 PRO</div>
-            <h1 class="text-5xl md:text-7xl mb-4 pixel-font hero-title leading-tight">
-                西寧<br>校園守護者
+        <div class="relative z-10 text-center flex flex-col items-center max-w-4xl px-4 my-auto">
+            <div class="mb-1 text-yellow-500 font-bold tracking-[0.4em] text-xs uppercase pixel-font">Xining Typing RPG • V3.0 PRO</div>
+            <h1 class="text-4xl md:text-6xl mb-3 pixel-font hero-title leading-tight">
+                西寧校園守護者
             </h1>
             
-            <div class="bg-black/80 p-5 rounded-xl backdrop-blur-md border border-yellow-500/30 mb-5 w-full shadow-[0_0_30px_rgba(0,0,0,0.9)]">
-                <h2 class="text-xl text-yellow-400 font-bold mb-3 pixel-font drop-shadow-md">⚠️ 指法定位與色彩引導系統 ⚠️</h2>
+            <div class="bg-black/80 p-4 rounded-xl backdrop-blur-md border border-yellow-500/30 mb-3.5 w-full shadow-[0_0_30px_rgba(0,0,0,0.9)]">
+                <h2 class="text-base md:text-lg text-yellow-400 font-bold mb-2.5 pixel-font drop-shadow-md">⚠️ 十指盲打定位與色彩引導系統 ⚠️</h2>
                 
                 <!-- Color Coding Legend (Top/Home/Bottom & Anchor Keys) -->
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4 text-xs text-left">
-                    <div class="bg-sky-950/60 p-3 rounded-lg border-l-4 border-sky-400">
-                        <div class="text-sky-300 font-bold flex items-center gap-1 mb-1">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-3 text-xs text-left">
+                    <div class="bg-sky-950/60 p-2.5 rounded-lg border-l-4 border-sky-400">
+                        <div class="text-sky-300 font-bold flex items-center gap-1 mb-0.5">
                             <span>🔵 上排伸展</span>
                             <span class="text-[10px] font-mono text-gray-300">(Q~P)</span>
                         </div>
-                        <p class="text-gray-300 text-[11px]">手指由基準鍵「向上伸展」擊打</p>
+                        <p class="text-gray-300 text-[11px]">手指由基準鍵向上伸展擊打</p>
                     </div>
-                    <div class="bg-emerald-950/60 p-3 rounded-lg border-l-4 border-emerald-400">
-                        <div class="text-emerald-300 font-bold flex items-center gap-1 mb-1">
+                    <div class="bg-emerald-950/60 p-2.5 rounded-lg border-l-4 border-emerald-400">
+                        <div class="text-emerald-300 font-bold flex items-center gap-1 mb-0.5">
                             <span>🟢 中排基準</span>
                             <span class="text-[10px] font-mono text-gray-300">(A~L)</span>
                         </div>
-                        <p class="text-gray-300 text-[11px]">手指大本營，隨時在此守候</p>
+                        <p class="text-gray-300 text-[11px]">十指大本營，打完立刻歸位</p>
                     </div>
-                    <div class="bg-orange-950/60 p-3 rounded-lg border-l-4 border-orange-400">
-                        <div class="text-orange-300 font-bold flex items-center gap-1 mb-1">
+                    <div class="bg-orange-950/60 p-2.5 rounded-lg border-l-4 border-orange-400">
+                        <div class="text-orange-300 font-bold flex items-center gap-1 mb-0.5">
                             <span>🟠 下排勾取</span>
                             <span class="text-[10px] font-mono text-gray-300">(Z~M)</span>
                         </div>
-                        <p class="text-gray-300 text-[11px]">手指微屈曲「向下勾取」擊打</p>
+                        <p class="text-gray-300 text-[11px]">手指微屈曲向下勾取擊打</p>
                     </div>
-                    <div class="bg-amber-950/60 p-3 rounded-lg border-l-4 border-yellow-400">
-                        <div class="text-yellow-300 font-bold flex items-center gap-1 mb-1">
+                    <div class="bg-amber-950/60 p-2.5 rounded-lg border-l-4 border-yellow-400">
+                        <div class="text-yellow-300 font-bold flex items-center gap-1 mb-0.5">
                             <span>⚓ 食指錨點</span>
                             <span class="text-[10px] font-mono text-white">(F & J)</span>
                         </div>
-                        <p class="text-gray-300 text-[11px]">摸凸起定位！敲中享專屬音效與加分</p>
+                        <p class="text-gray-300 text-[11px]">摸鍵盤凸起定位！專屬加分</p>
                     </div>
                 </div>
 
-                <div class="flex flex-col md:flex-row gap-4 items-center text-left border-t border-white/10 pt-3">
-                    <div class="flex-1 text-xs text-gray-300 space-y-1">
-                        <p>⚔️ <span class="text-white font-bold">攻擊：</span> 依字母顏色辨識排別，盲打擊碎掉落符文</p>
-                        <p>⚡ <span class="text-yellow-300 font-bold">狂熱：</span> 20 Combo 啟動聖光狂熱雙倍得分</p>
-                        <p>⌨️ <span class="text-cyan-300 font-bold">引導：</span> 畫面底部提供即時手指鍵位對應光條</p>
-                        <p>🔒 <span class="text-amber-300 font-bold">魔王：</span> 擊中部位即鎖定 [TARGET]，打完該字才能換部位</p>
+                <!-- Hero Class Selection -->
+                <div class="border-t border-white/10 pt-2.5 mb-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold text-yellow-300">🧙‍♂️ 選擇守護者職業：</span>
+                        <label id="blind-mode-toggle" onclick="toggleBlindMode()" class="flex items-center gap-2 px-3 py-1 rounded-full border border-white/20 bg-gray-900/90 hover:border-yellow-400 cursor-pointer text-xs transition-all">
+                            <span id="blind-mode-check" class="w-4 h-4 rounded border border-gray-400 flex items-center justify-center text-[10px] font-bold"></span>
+                            <span class="text-amber-300 font-bold">🙈 盲打大師挑戰</span>
+                            <span class="text-[10px] text-gray-300 hidden sm:inline">（隱藏鍵盤引導 • 得分 ×1.25 + 專屬金章）</span>
+                        </label>
                     </div>
-                    <div class="text-xs text-red-400 bg-red-950/40 p-2.5 rounded border border-red-500/30 w-full md:w-56 font-bold">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-left text-xs">
+                        <div id="class-card-knight" onclick="selectHeroClass('knight')" class="hero-class-card selected p-2.5 rounded-lg border-2 border-gray-700 bg-gray-900/70 flex items-center gap-2.5">
+                            <div class="text-2xl">🛡️</div>
+                            <div>
+                                <div class="font-bold text-sky-300">博學聖騎士 <span class="text-[10px] text-yellow-300 font-normal">推薦新手</span></div>
+                                <div class="text-[11px] text-gray-300">HP 130 • 開局自帶一層聖盾</div>
+                            </div>
+                        </div>
+                        <div id="class-card-ranger" onclick="selectHeroClass('ranger')" class="hero-class-card p-2.5 rounded-lg border-2 border-gray-700 bg-gray-900/70 flex items-center gap-2.5">
+                            <div class="text-2xl">🏹</div>
+                            <div>
+                                <div class="font-bold text-emerald-300">群英疾風遊俠 <span class="text-[10px] text-cyan-300 font-normal">衝榜首選</span></div>
+                                <div class="text-[11px] text-gray-300">15 連擊即進狂熱 • 得分 ×1.1</div>
+                            </div>
+                        </div>
+                        <div id="class-card-mage" onclick="selectHeroClass('mage')" class="hero-class-card p-2.5 rounded-lg border-2 border-gray-700 bg-gray-900/70 flex items-center gap-2.5">
+                            <div class="text-2xl">🔮</div>
+                            <div>
+                                <div class="font-bold text-purple-300">耕心奧術法師 <span class="text-[10px] text-purple-200 font-normal">道具控場</span></div>
+                                <div class="text-[11px] text-gray-300">符文掉落率翻倍 • 凍結延長</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-3 items-center text-left border-t border-white/10 pt-2.5">
+                    <div class="flex-1 text-[11px] text-gray-300 space-y-0.5">
+                        <p>⚔️ <span class="text-white font-bold">十指分工：</span> 底部光條附左右手分界線與指位提示，嚴禁單指亂戳</p>
+                        <p>🔥 <span class="text-orange-300 font-bold">魔王彈反：</span> 魔王詠唱暗黑火球時，限時打完咒語即可「彈反重創魔王」！</p>
+                        <p>⏸️ <span class="text-cyan-300 font-bold">課堂暫停：</span> 遊戲中按 <span class="font-mono text-white">Esc</span> 可防偷看暫停，不計入打字耗時</p>
+                    </div>
+                    <div class="text-xs text-red-400 bg-red-950/40 p-2 rounded border border-red-500/30 w-full md:w-52 font-bold">
                         ☠️ 請切換為英數半形輸入法，按錯鍵會受到反噬傷害！
                     </div>
                 </div>
             </div>
 
             <div class="flex flex-col md:flex-row gap-4 flex-wrap justify-center">
-                <button onclick="startGame('story')" class="rpg-btn btn-story px-7 py-4 text-white font-bold rounded pixel-font text-base flex items-center justify-center gap-3 w-56 hover:scale-105 transition-transform">
+                <button onclick="startGame('story')" class="rpg-btn btn-story px-7 py-3.5 text-white font-bold rounded pixel-font text-base flex items-center justify-center gap-3 w-56 hover:scale-105 transition-transform">
                     <span>⚔️</span> 劇情戰役
                 </button>
-                <button onclick="startGame('infinite')" class="rpg-btn btn-infinite px-7 py-4 text-white font-bold rounded pixel-font text-base flex items-center justify-center gap-3 w-56 hover:scale-105 transition-transform">
+                <button onclick="startGame('infinite')" class="rpg-btn btn-infinite px-7 py-3.5 text-white font-bold rounded pixel-font text-base flex items-center justify-center gap-3 w-56 hover:scale-105 transition-transform">
                     <span>🔥</span> 無限挑戰
                 </button>
-                <button onclick="openLeaderboard('all')" class="rpg-btn btn-green px-7 py-4 text-white font-bold rounded pixel-font text-base flex items-center justify-center gap-3 w-56 hover:scale-105 transition-transform">
+                <button onclick="openLeaderboard('all')" class="rpg-btn btn-green px-7 py-3.5 text-white font-bold rounded pixel-font text-base flex items-center justify-center gap-3 w-56 hover:scale-105 transition-transform">
                     <span>🏆</span> 英雄榜
                 </button>
             </div>
             
-            <p class="text-xs text-gray-500 mt-3">西寧國小電腦教室專用 • 盲打手指肌肉記憶訓練</p>
-        </div>
-        
-        <div class="absolute bottom-2 text-xs text-gray-600">
-            按鍵即攻擊 • 請務必切換為英數半形模式
+            <p class="text-xs text-gray-500 mt-2">西寧國小電腦教室專用 • 十指盲打肌肉記憶訓練</p>
         </div>
     </div>
 
     <!-- UI Overlay: HUD -->
-    <div id="hud" class="ui-layer !justify-between !items-start p-4 hidden">
-        <div class="flex justify-between w-full max-w-5xl mx-auto items-end bg-black/40 p-3 rounded-xl backdrop-blur-md border border-white/10">
+    <div id="hud" class="ui-layer !justify-between !items-start pt-11 px-4 pb-4 hidden">
+        <div class="relative flex justify-between w-full max-w-5xl mx-auto items-end bg-black/40 p-3 rounded-xl backdrop-blur-md border border-white/10">
             <!-- HP Bar -->
             <div class="flex flex-col gap-1 w-1/3">
                 <div class="flex justify-between items-center">
@@ -458,6 +518,13 @@
                     <!-- Fever Display -->
                     <div id="fever-badge" class="hidden text-xs pixel-font px-2.5 py-0.5 rounded font-black text-white bg-gradient-to-r from-red-600 via-yellow-500 to-red-600 border border-yellow-300 shadow-[0_0_15px_rgba(239,68,68,0.8)] animate-bounce">
                         🔥 FEVER x2!
+                    </div>
+                    <!-- Class & Blind Mode Badges in HUD -->
+                    <div id="class-hud-badge" class="text-[11px] font-bold px-2 py-0.5 rounded text-sky-200 bg-sky-950/80 border border-sky-500/40">
+                        🛡️ 聖騎士
+                    </div>
+                    <div id="blind-hud-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded text-amber-300 bg-amber-950/90 border border-yellow-400">
+                        🙈 盲打 x1.25
                     </div>
                     <!-- CapsLock Alert in HUD -->
                     <div id="caps-badge" class="hidden text-[10px] pixel-font px-1.5 py-0.5 rounded font-bold text-red-300 bg-red-950 border border-red-500">
@@ -496,21 +563,39 @@
     </div>
 
     <!-- Mini Keyboard Guide Bar (Docked at Bottom Center) -->
-    <div id="keyboard-guide-bar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden flex-col items-center bg-black/60 px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/10 shadow-2xl transition-opacity">
-        <div class="flex items-center gap-3 mb-1 text-[9px] text-gray-400 font-mono">
-            <span class="text-sky-400 font-bold">● 上排伸展</span>
-            <span class="text-emerald-400 font-bold">● 中排基準</span>
-            <span class="text-orange-400 font-bold">● 下排勾取</span>
-            <span class="text-yellow-400 font-bold">⚓ F/J 食指定位</span>
+    <div id="keyboard-guide-bar" class="fixed bottom-2 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden flex-col items-center bg-black/75 px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/15 shadow-2xl transition-opacity">
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mb-1 text-[9px] text-gray-300 font-mono">
+            <span class="text-sky-400 font-bold">● 上排</span>
+            <span class="text-emerald-400 font-bold">● 中排</span>
+            <span class="text-orange-400 font-bold">● 下排</span>
+            <span class="text-yellow-400 font-bold">⚓ F/J定位</span>
+            <span id="active-finger-hint" class="px-2 py-0.5 rounded bg-yellow-500/20 border border-yellow-400/40 text-yellow-200 font-sans font-bold">🖐️ 雙手就位 F / J</span>
         </div>
         <!-- 3 Rows Container -->
         <div class="flex flex-col gap-1 items-center">
             <!-- Row 1: Q-P -->
-            <div id="kb-row-1" class="flex gap-1"></div>
+            <div id="kb-row-1" class="flex gap-1 items-center"></div>
             <!-- Row 2: A-L -->
-            <div id="kb-row-2" class="flex gap-1"></div>
+            <div id="kb-row-2" class="flex gap-1 items-center"></div>
             <!-- Row 3: Z-M -->
-            <div id="kb-row-3" class="flex gap-1"></div>
+            <div id="kb-row-3" class="flex gap-1 items-center"></div>
+        </div>
+    </div>
+
+    <!-- UI Overlay: Classroom Anti-Peek Pause Modal -->
+    <div id="pause-modal" class="fixed inset-0 bg-slate-950/95 z-[95] hidden flex-col items-center justify-center p-6 text-center backdrop-blur-xl">
+        <div class="pixel-font text-5xl mb-3 text-yellow-400">⏸️ PAUSED</div>
+        <h2 class="text-2xl md:text-3xl text-white font-black mb-2">課堂暫停中（防偷看保護已啟動）</h2>
+        <p class="text-xs text-gray-400 mb-6 max-w-md">
+            場上符文已暫時遮蔽，且暫停期間<span class="text-yellow-300 font-bold">不會計入打字耗時（不影響 WPM 成績）</span>。請專心聽老師說明！
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center">
+            <button onclick="togglePause(false)" class="rpg-btn btn-story px-7 py-3 text-white font-bold rounded pixel-font text-sm">
+                ▶️ 繼續守護 (Esc)
+            </button>
+            <button onclick="returnToTitle()" class="rpg-btn bg-gray-700 border-gray-900 px-6 py-3 text-white font-bold rounded pixel-font text-sm">
+                🏠 返回主選單
+            </button>
         </div>
     </div>
 
@@ -558,7 +643,9 @@
             <!-- Student Info & Progress Badge on Certificate -->
             <div class="flex flex-wrap items-center justify-center gap-2 mb-4 text-xs">
                 <span id="cert-student-info" class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-cyan-300 font-bold">尚未填寫班級姓名</span>
+                <span id="cert-class-badge" class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 font-bold">🛡️ 博學聖騎士</span>
                 <span id="cert-progress-badge" class="px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-300 font-bold">進度：第 1 關</span>
+                <span id="cert-blind-badge" class="hidden px-3 py-1 rounded-full bg-amber-500/25 border border-yellow-400 text-yellow-300 font-bold">🙈 盲打大師認證</span>
                 <span id="cert-cheat-badge" class="hidden px-3 py-1 rounded-full bg-red-600/30 border border-red-500 text-red-300 font-bold">⚠️ 測試模式（不計入成績）</span>
             </div>
             
@@ -648,7 +735,7 @@
 
             <!-- Action Buttons -->
             <div class="flex flex-wrap gap-3 justify-center no-print">
-                <button onclick="location.reload()" class="rpg-btn btn-story px-5 py-3 text-white font-bold rounded pixel-font text-sm flex items-center gap-2">
+                <button onclick="returnToTitle()" class="rpg-btn btn-story px-5 py-3 text-white font-bold rounded pixel-font text-sm flex items-center gap-2">
                     <span>↺</span> 再次挑戰
                 </button>
                 <button onclick="openLeaderboard(gameState.mode || 'all')" class="rpg-btn btn-infinite px-5 py-3 text-white font-bold rounded pixel-font text-sm flex items-center gap-2">
@@ -728,21 +815,114 @@
 
     <script>
         // --- Version & Configuration ---
-        const GAME_VERSION = "V2.1 PRO";
+        const GAME_VERSION = "V3.0 PRO";
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmHfUWmFdiZK1GO5M48KC9vbuaj6khsIQNwzY6Ny0XIZcOUyr68vkUPHTv4nq2oE2S/exec';
         const LOCAL_RANK_KEY = 'xining_guardian_ranks';
         const PROFILE_KEY = 'xining_guardian_profile';
         document.getElementById('version-display').innerText = GAME_VERSION;
 
-        // --- Key Row Color System ---
+        // --- Hero Classes & Blind Master Mode ---
+        const HERO_CLASSES = {
+            knight: {
+                id: 'knight',
+                name: '博學聖騎士',
+                shortName: '🛡️ 聖騎士',
+                badgeLabel: '🛡️ 博學聖騎士',
+                hudClass: 'text-[11px] font-bold px-2 py-0.5 rounded text-sky-200 bg-sky-950/80 border border-sky-500/40',
+                hp: 130,
+                startShield: true,
+                feverThreshold: 20,
+                scoreMult: 1.0,
+                runeChance: 0.12,
+                frostBonus: 0,
+                projColor: '#38bdf8'
+            },
+            ranger: {
+                id: 'ranger',
+                name: '群英疾風遊俠',
+                shortName: '🏹 疾風遊俠',
+                badgeLabel: '🏹 群英疾風遊俠',
+                hudClass: 'text-[11px] font-bold px-2 py-0.5 rounded text-emerald-200 bg-emerald-950/80 border border-emerald-500/40',
+                hp: 100,
+                startShield: false,
+                feverThreshold: 15,
+                scoreMult: 1.1,
+                runeChance: 0.12,
+                frostBonus: 0,
+                projColor: '#34d399'
+            },
+            mage: {
+                id: 'mage',
+                name: '耕心奧術法師',
+                shortName: '🔮 奧術法師',
+                badgeLabel: '🔮 耕心奧術法師',
+                hudClass: 'text-[11px] font-bold px-2 py-0.5 rounded text-purple-200 bg-purple-950/80 border border-purple-500/40',
+                hp: 95,
+                startShield: false,
+                feverThreshold: 20,
+                scoreMult: 1.0,
+                runeChance: 0.26,
+                frostBonus: 1500,
+                projColor: '#c084fc'
+            }
+        };
+
+        let selectedHeroClass = 'knight';
+        let selectedBlindMode = false;
+
+        function selectHeroClass(classId) {
+            if (!HERO_CLASSES[classId]) return;
+            selectedHeroClass = classId;
+            ['knight', 'ranger', 'mage'].forEach(id => {
+                const card = document.getElementById(`class-card-${id}`);
+                if (card) card.classList.toggle('selected', id === classId);
+            });
+            playSound('powerup');
+        }
+
+        function toggleBlindMode(forceVal) {
+            selectedBlindMode = typeof forceVal === 'boolean' ? forceVal : !selectedBlindMode;
+            const checkEl = document.getElementById('blind-mode-check');
+            const labelEl = document.getElementById('blind-mode-toggle');
+            if (checkEl) {
+                checkEl.innerText = selectedBlindMode ? '✓' : '';
+                checkEl.className = selectedBlindMode
+                    ? 'w-4 h-4 rounded border border-yellow-300 bg-yellow-400 text-black flex items-center justify-center text-[10px] font-black'
+                    : 'w-4 h-4 rounded border border-gray-400 flex items-center justify-center text-[10px] font-bold';
+            }
+            if (labelEl) {
+                labelEl.classList.toggle('border-yellow-400', selectedBlindMode);
+                labelEl.classList.toggle('bg-amber-950/70', selectedBlindMode);
+            }
+        }
+
+        // --- Key Row & 10-Finger Ergonomic System ---
         const ROW_1_KEYS = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"];
         const ROW_2_KEYS = ["A", "S", "D", "F", "G", "H", "J", "K", "L"];
         const ROW_3_KEYS = ["Z", "X", "C", "V", "B", "N", "M"];
+        const SPLIT_AFTER_KEYS = new Set(["T", "G", "B"]);
 
         const KEY_ROW_MAP = {};
         ROW_1_KEYS.forEach(k => KEY_ROW_MAP[k] = { row: 1, color: '#38bdf8', name: '上排伸展' });
         ROW_2_KEYS.forEach(k => KEY_ROW_MAP[k] = { row: 2, color: '#10b981', name: '中排基準' });
         ROW_3_KEYS.forEach(k => KEY_ROW_MAP[k] = { row: 3, color: '#f97316', name: '下排勾取' });
+
+        const FINGER_GROUPS = [
+            { keys: ["Q", "A", "Z"], hand: 'L', label: '左手小指', color: '#f472b6' },
+            { keys: ["W", "S", "X"], hand: 'L', label: '左手無名指', color: '#c084fc' },
+            { keys: ["E", "D", "C"], hand: 'L', label: '左手中指', color: '#38bdf8' },
+            { keys: ["R", "T", "F", "G", "V", "B"], hand: 'L', label: '左手食指', color: '#facc15' },
+            { keys: ["Y", "U", "H", "J", "N", "M"], hand: 'R', label: '右手食指', color: '#4ade80' },
+            { keys: ["I", "K"], hand: 'R', label: '右手中指', color: '#2dd4bf' },
+            { keys: ["O", "L"], hand: 'R', label: '右手無名指', color: '#fb923c' },
+            { keys: ["P"], hand: 'R', label: '右手小指', color: '#f87171' }
+        ];
+        const FINGER_MAP = {};
+        FINGER_GROUPS.forEach(g => {
+            g.keys.forEach(k => {
+                FINGER_MAP[k] = { hand: g.hand, label: g.label, color: g.color };
+            });
+        });
 
         function isAnchorKey(char) {
             return char === 'F' || char === 'J';
@@ -753,24 +933,45 @@
             return KEY_ROW_MAP[char] ? KEY_ROW_MAP[char].color : '#60a5fa';
         }
 
-        // --- Initialize Mini Keyboard Guide ---
+        function getFingerInfo(char) {
+            return FINGER_MAP[char] || { hand: 'L', label: '基準指位', color: '#facc15' };
+        }
+
+        // --- Initialize Mini Keyboard Guide (with 10-Finger Dots & Hand Divider) ---
         function initKeyboardGuide() {
             const r1 = document.getElementById('kb-row-1');
             const r2 = document.getElementById('kb-row-2');
             const r3 = document.getElementById('kb-row-3');
             r1.innerHTML = ''; r2.innerHTML = ''; r3.innerHTML = '';
 
-            const createKeyEl = (k, rowClass) => {
-                const el = document.createElement('div');
-                el.id = `kb-key-${k}`;
-                el.className = `guide-key ${rowClass} ${isAnchorKey(k) ? 'anchor-key' : ''}`;
-                el.innerText = k;
-                return el;
+            const appendRowKeys = (container, keys, rowClass) => {
+                keys.forEach(k => {
+                    const el = document.createElement('div');
+                    el.id = `kb-key-${k}`;
+                    el.dataset.key = k;
+                    el.className = `guide-key ${rowClass} ${isAnchorKey(k) ? 'anchor-key' : ''}`;
+                    const finger = getFingerInfo(k);
+                    el.title = `${k}：${finger.label}`;
+                    const txt = document.createElement('span');
+                    txt.textContent = k;
+                    const dot = document.createElement('span');
+                    dot.className = 'finger-dot';
+                    dot.style.backgroundColor = finger.color;
+                    el.append(txt, dot);
+                    container.appendChild(el);
+
+                    if (SPLIT_AFTER_KEYS.has(k)) {
+                        const split = document.createElement('div');
+                        split.className = 'kb-hand-split';
+                        split.title = '左右手分界線（左 TGB ｜ 右 YHN）';
+                        container.appendChild(split);
+                    }
+                });
             };
 
-            ROW_1_KEYS.forEach(k => r1.appendChild(createKeyEl(k, 'top-row')));
-            ROW_2_KEYS.forEach(k => r2.appendChild(createKeyEl(k, 'home-row')));
-            ROW_3_KEYS.forEach(k => r3.appendChild(createKeyEl(k, 'bottom-row')));
+            appendRowKeys(r1, ROW_1_KEYS, 'top-row');
+            appendRowKeys(r2, ROW_2_KEYS, 'home-row');
+            appendRowKeys(r3, ROW_3_KEYS, 'bottom-row');
         }
         initKeyboardGuide();
 
@@ -788,30 +989,60 @@
             }, isHit ? 180 : 100);
         }
 
-        // Update target keys ping on guide bar
+        // Update target keys ping & live finger hint on guide bar
         function updateKeyboardGuideTargets() {
-            // Remove target state from all
             document.querySelectorAll('.guide-key').forEach(el => el.classList.remove('key-target'));
+            const hintEl = document.getElementById('active-finger-hint');
+            let primaryChar = null;
+            let isParryUrgent = false;
+
+            if (gameState.bossFireball) {
+                const fbChar = gameState.bossFireball.word[gameState.bossFireball.typedIndex];
+                if (fbChar) {
+                    primaryChar = fbChar;
+                    isParryUrgent = true;
+                    const fbEl = document.getElementById(`kb-key-${fbChar}`);
+                    if (fbEl) fbEl.classList.add('key-target');
+                }
+            }
 
             if (gameState.boss) {
-                // Highlight needed chars for boss
+                const locked = gameState.bossLockedPartId
+                    ? gameState.boss.parts.find(p => p.id === gameState.bossLockedPartId && !p.isDestroyed)
+                    : null;
+                if (!primaryChar && locked && locked.word[locked.typedIndex]) {
+                    primaryChar = locked.word[locked.typedIndex];
+                }
                 gameState.boss.parts.forEach(p => {
                     if (!p.isDestroyed && p.word[p.typedIndex]) {
                         const targetChar = p.word[p.typedIndex];
+                        if (!primaryChar) primaryChar = targetChar;
                         const el = document.getElementById(`kb-key-${targetChar}`);
                         if (el) el.classList.add('key-target');
                     }
                 });
             } else {
-                // Highlight lowest 3 enemies (closest to bottom)
                 const activeEnemies = gameState.enemies
                     .filter(e => !e.isDying && e.y > 0)
                     .sort((a, b) => b.y - a.y)
                     .slice(0, 3);
-                activeEnemies.forEach(e => {
+                activeEnemies.forEach((e, idx) => {
+                    if (idx === 0 && !primaryChar) primaryChar = e.char;
                     const el = document.getElementById(`kb-key-${e.char}`);
                     if (el) el.classList.add('key-target');
                 });
+            }
+
+            if (hintEl) {
+                if (primaryChar) {
+                    const fInfo = getFingerInfo(primaryChar);
+                    const anchorNote = isAnchorKey(primaryChar) ? ' ⚓凸起定位' : '';
+                    hintEl.textContent = isParryUrgent
+                        ? `🔥 彈反急件 [${primaryChar}]：${fInfo.label}${anchorNote}`
+                        : `🎯 目標 [${primaryChar}]：${fInfo.label}${anchorNote}`;
+                } else {
+                    hintEl.textContent = '🖐️ 雙手就位 F / J';
+                }
             }
         }
 
@@ -969,10 +1200,31 @@
                 gain.gain.linearRampToValueAtTime(0, now + 0.4);
                 osc.start(now);
                 osc.stop(now + 0.4);
+            } else if (type === 'fireball_cast') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(110, now + 0.35);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.linearRampToValueAtTime(0, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'parry') {
+                [587.33, 880.00, 1174.66, 1760.00].forEach((freq, i) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.type = 'square';
+                    o.frequency.setValueAtTime(freq, now + i * 0.055);
+                    g.gain.setValueAtTime(0.18, now + i * 0.055);
+                    g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.055 + 0.2);
+                    o.start(now + i * 0.055);
+                    o.stop(now + i * 0.055 + 0.2);
+                });
             }
         }
 
-        // --- 8-Bit Chiptune BGM Generator ---
+        // --- 8-Bit Chiptune BGM Generator (Normal & Dynamic Boss/Fever Theme) ---
         const BGM_NOTES = [
             261.63, 261.63, 329.63, 392.00,
             349.23, 349.23, 440.00, 523.25,
@@ -982,50 +1234,71 @@
         const BASS_NOTES = [
             130.81, 130.81, 174.61, 174.61, 196.00, 196.00, 164.81, 196.00
         ];
+        const BOSS_BGM_NOTES = [
+            293.66, 349.23, 440.00, 466.16,
+            440.00, 349.23, 329.63, 277.18,
+            293.66, 440.00, 587.33, 523.25,
+            466.16, 440.00, 349.23, 329.63
+        ];
+        const BOSS_BASS_NOTES = [
+            146.83, 146.83, 146.83, 174.61, 138.59, 138.59, 110.00, 138.59
+        ];
 
         function startBGM() {
             if (bgmTimer || isAudioMuted) return;
             initAudio();
             bgmStep = 0;
-            bgmTimer = setInterval(() => {
-                if (isAudioMuted || !audioCtx || gameState.status !== 'PLAYING' || isImePaused) return;
-                const now = audioCtx.currentTime;
-                
-                // Melody
-                const mFreq = BGM_NOTES[bgmStep % BGM_NOTES.length];
-                const mOsc = audioCtx.createOscillator();
-                const mGain = audioCtx.createGain();
-                mOsc.connect(mGain);
-                mGain.connect(audioCtx.destination);
-                mOsc.type = 'square';
-                mOsc.frequency.setValueAtTime(mFreq, now);
-                mGain.gain.setValueAtTime(0.02, now);
-                mGain.gain.linearRampToValueAtTime(0, now + 0.12);
-                mOsc.start(now);
-                mOsc.stop(now + 0.12);
 
-                // Bass
-                if (bgmStep % 2 === 0) {
-                    const bFreq = BASS_NOTES[(Math.floor(bgmStep / 2)) % BASS_NOTES.length];
-                    const bOsc = audioCtx.createOscillator();
-                    const bGain = audioCtx.createGain();
-                    bOsc.connect(bGain);
-                    bGain.connect(audioCtx.destination);
-                    bOsc.type = 'triangle';
-                    bOsc.frequency.setValueAtTime(bFreq, now);
-                    bGain.gain.setValueAtTime(0.04, now);
-                    bGain.gain.linearRampToValueAtTime(0, now + 0.2);
-                    bOsc.start(now);
-                    bOsc.stop(now + 0.2);
+            const tickBGM = () => {
+                if (isAudioMuted) {
+                    bgmTimer = null;
+                    return;
                 }
+                const isIntense = Boolean(gameState.boss || gameState.feverActive);
+                if (audioCtx && gameState.status === 'PLAYING' && !isImePaused && !isUserPaused) {
+                    const now = audioCtx.currentTime;
+                    const melodyPool = isIntense ? BOSS_BGM_NOTES : BGM_NOTES;
+                    const bassPool = isIntense ? BOSS_BASS_NOTES : BASS_NOTES;
 
-                bgmStep++;
-            }, 180);
+                    // Melody
+                    const mFreq = melodyPool[bgmStep % melodyPool.length];
+                    const mOsc = audioCtx.createOscillator();
+                    const mGain = audioCtx.createGain();
+                    mOsc.connect(mGain);
+                    mGain.connect(audioCtx.destination);
+                    mOsc.type = isIntense ? 'sawtooth' : 'square';
+                    mOsc.frequency.setValueAtTime(mFreq, now);
+                    mGain.gain.setValueAtTime(isIntense ? 0.025 : 0.02, now);
+                    mGain.gain.linearRampToValueAtTime(0, now + 0.11);
+                    mOsc.start(now);
+                    mOsc.stop(now + 0.11);
+
+                    // Bass
+                    if (bgmStep % 2 === 0) {
+                        const bFreq = bassPool[(Math.floor(bgmStep / 2)) % bassPool.length];
+                        const bOsc = audioCtx.createOscillator();
+                        const bGain = audioCtx.createGain();
+                        bOsc.connect(bGain);
+                        bGain.connect(audioCtx.destination);
+                        bOsc.type = 'triangle';
+                        bOsc.frequency.setValueAtTime(bFreq, now);
+                        bGain.gain.setValueAtTime(isIntense ? 0.05 : 0.04, now);
+                        bGain.gain.linearRampToValueAtTime(0, now + 0.18);
+                        bOsc.start(now);
+                        bOsc.stop(now + 0.18);
+                    }
+
+                    bgmStep++;
+                }
+                bgmTimer = setTimeout(tickBGM, isIntense ? 132 : 180);
+            };
+
+            bgmTimer = setTimeout(tickBGM, 120);
         }
 
         function stopBGM() {
             if (bgmTimer) {
-                clearInterval(bgmTimer);
+                clearTimeout(bgmTimer);
                 bgmTimer = null;
             }
         }
@@ -1120,7 +1393,10 @@
             { id: 'slow', name: '時間凍結', desc: '敵人下降速度降低 20%', type: 'stat', stat: 'speedMult', val: 0.8 },
             { id: 'score', name: '榮譽獎卡', desc: '擊破得分獲取增加 50%', type: 'stat', stat: 'scoreMult', val: 0.5 },
             { id: 'maxhp', name: '體育鍛鍊', desc: '英雄最大生命值增加 25', type: 'maxhp', val: 25 },
-            { id: 'shield', name: '警衛防護', desc: '獲得一次受擊免疫聖盾', type: 'shield' }
+            { id: 'shield', name: '警衛防護', desc: '獲得一次受擊免疫聖盾', type: 'shield' },
+            { id: 'anchor_heal', name: '食指共鳴', desc: '擊中 F / J 定位鍵時額外回復 2 HP', type: 'flag', flag: 'anchorHeal' },
+            { id: 'chain_bolt', name: '雷霆連擊', desc: '每達成 12 連擊自動落雷擊碎一隻敵人', type: 'flag', flag: 'chainBolt' },
+            { id: 'combo_shield', name: '聖光護體', desc: '每達成 30 連擊自動補充一層聖盾', type: 'flag', flag: 'comboShield' }
         ];
 
         const BOSS_WORDS_POOL = [
@@ -1128,6 +1404,23 @@
             "OMEGA", "FINAL", "LIMIT", "BREAK", "ZERO", 
             "TYRANT", "TITAN", "STORM", "VOID", "NOVA", "HERO"
         ];
+
+        // Stage-constrained Boss Parry Spell Pools (strictly obeying cumulative key progression)
+        const PARRY_WORDS_HOME = ["SLASH", "GLASS", "FALLS", "FLAGS", "SHALL", "FLASH"];
+        const PARRY_WORDS_TOP_HOME = ["SHIELD", "GUARD", "SWORD", "LIGHT", "SPARK", "SPIRIT"];
+        const PARRY_WORDS_FULL = ["PARRY", "BLAZE", "METEOR", "STRIKE", "AEGIS", "COUNTER"];
+
+        function pickParryWord(stage) {
+            let pool = PARRY_WORDS_FULL;
+            if (stage.chars === "ASDFGHJKL") {
+                pool = PARRY_WORDS_HOME;
+            } else if (!stage.chars.includes("Z")) {
+                pool = PARRY_WORDS_TOP_HOME;
+            }
+            const valid = pool.filter(w => w.split('').every(ch => stage.chars.includes(ch)));
+            const list = valid.length > 0 ? valid : ["FLASH"];
+            return list[Math.floor(Math.random() * list.length)];
+        }
 
         // --- Cheats ---
         let inputHistory = '';
@@ -1139,6 +1432,7 @@
         let lastTime = 0;
         let isComposing = false;
         let isImePaused = false;
+        let isUserPaused = false;
         let pauseStartedAt = 0;
         let stageClearTimer = null;
         let upgradeMenuTimer = null;
@@ -1150,6 +1444,8 @@
         let gameState = {
             status: 'START',
             mode: 'story',
+            heroClass: 'knight',
+            blindMode: false,
             currentStageIdx: 0,
             score: 0,
             enemies: [],
@@ -1159,17 +1455,25 @@
             killsInStage: 0,
             stageClearing: false,
             
-            // Boss
+            // Boss & Parry
             boss: null,
+            bossFireball: null,
             bossWaveCount: 0,
             bossLockedPartId: null,
             
             // Player Stats
-            hp: 100,
-            maxHp: 100,
+            hp: 130,
+            maxHp: 130,
             scoreMult: 1.0,
             speedMult: 1.0,
-            shield: false,
+            shield: true,
+            feverThreshold: 20,
+            runeChance: 0.12,
+            frostBonus: 0,
+            anchorHeal: false,
+            chainBolt: false,
+            comboShield: false,
+            heroAttackAnim: 0,
 
             // Combo & Fever
             combo: 0,
@@ -1197,6 +1501,15 @@
             godMode: false,
             usedCheat: false
         };
+
+        function getEffectiveScoreMult() {
+            return gameState.scoreMult * (gameState.feverActive ? 2 : 1) * (gameState.blindMode ? 1.25 : 1);
+        }
+
+        function getHeroAnchorY() {
+            if (!canvas) return 500;
+            return gameState.blindMode ? (canvas.height - 68) : (canvas.height - 148);
+        }
 
         // --- Init Window ---
         window.onload = () => {
@@ -1239,6 +1552,63 @@
             }
         }
 
+        function syncPauseTimer() {
+            const shouldPause = gameState.status === 'PLAYING'
+                ? (isImePaused || isUserPaused)
+                : (gameState.status === 'UPGRADE');
+            if (shouldPause) {
+                beginPauseTimer();
+            } else {
+                endPauseTimer();
+            }
+        }
+
+        function updatePauseButtonUI() {
+            const btn = document.getElementById('btn-pause');
+            if (!btn) return;
+            if (gameState.status === 'PLAYING') {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+                btn.innerHTML = isUserPaused
+                    ? '<span>▶️</span> <span>繼續 (Esc)</span>'
+                    : '<span>⏸️</span> <span>暫停 (Esc)</span>';
+            } else {
+                btn.classList.add('hidden');
+                btn.classList.remove('flex');
+            }
+        }
+
+        function togglePause(forceState) {
+            if (gameState.status !== 'PLAYING') return;
+            const next = typeof forceState === 'boolean' ? forceState : !isUserPaused;
+            if (next === isUserPaused) return;
+            isUserPaused = next;
+            const modal = document.getElementById('pause-modal');
+            if (modal) {
+                modal.classList.toggle('hidden', !isUserPaused);
+                modal.classList.toggle('flex', isUserPaused);
+            }
+            syncPauseTimer();
+            updatePauseButtonUI();
+            if (!isUserPaused) {
+                lastTime = performance.now();
+            }
+            draw();
+        }
+
+        function returnToTitle() {
+            cleanupOverlaysForEnd();
+            gameState.status = 'START';
+            document.getElementById('report-card-container').classList.add('hidden');
+            document.getElementById('report-card-container').classList.remove('flex');
+            document.getElementById('leaderboard-screen').classList.add('hidden');
+            document.getElementById('leaderboard-screen').classList.remove('flex');
+            document.getElementById('start-screen').classList.remove('hidden');
+            if (ctx && canvas) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
         function isFormControlTarget(el) {
             return Boolean(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'));
         }
@@ -1267,14 +1637,15 @@
             if (show) {
                 if (!isImePaused && gameState.status === 'PLAYING') {
                     isImePaused = true;
-                    beginPauseTimer();
+                    syncPauseTimer();
+                    draw();
                 }
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             } else {
                 if (isImePaused) {
                     isImePaused = false;
-                    endPauseTimer();
+                    syncPauseTimer();
                     lastTime = performance.now();
                 }
                 modal.classList.add('hidden');
@@ -1293,13 +1664,22 @@
 
             document.getElementById('start-screen').classList.add('hidden');
             document.getElementById('report-card-container').classList.add('hidden');
+            document.getElementById('report-card-container').classList.remove('flex');
             document.getElementById('leaderboard-screen').classList.add('hidden');
+            document.getElementById('leaderboard-screen').classList.remove('flex');
             document.getElementById('hud').classList.remove('hidden');
             document.getElementById('hud').classList.add('flex');
-            document.getElementById('keyboard-guide-bar').classList.remove('hidden');
-            document.getElementById('keyboard-guide-bar').classList.add('flex');
             
             resetGame(mode);
+
+            const kbBar = document.getElementById('keyboard-guide-bar');
+            if (gameState.blindMode) {
+                kbBar.classList.add('hidden');
+                kbBar.classList.remove('flex');
+            } else {
+                kbBar.classList.remove('hidden');
+                kbBar.classList.add('flex');
+            }
             
             if (mode === 'infinite') {
                 startStage(4);
@@ -1308,6 +1688,7 @@
             }
             
             gameState.status = 'PLAYING';
+            updatePauseButtonUI();
             gameState.startTime = performance.now();
             lastTime = performance.now();
             if (animationId) cancelAnimationFrame(animationId);
@@ -1319,14 +1700,24 @@
             if (upgradeMenuTimer) { clearTimeout(upgradeMenuTimer); upgradeMenuTimer = null; }
             isComposing = false;
             isImePaused = false;
+            isUserPaused = false;
             pauseStartedAt = 0;
             hasSubmittedScore = false;
             lastReportStats = null;
             showImeModal(false);
+            const pauseModal = document.getElementById('pause-modal');
+            if (pauseModal) {
+                pauseModal.classList.add('hidden');
+                pauseModal.classList.remove('flex');
+            }
+
+            const cls = HERO_CLASSES[selectedHeroClass] || HERO_CLASSES.knight;
 
             gameState = {
                 status: 'START',
                 mode: mode === 'infinite' ? 'infinite' : 'story',
+                heroClass: cls.id,
+                blindMode: Boolean(selectedBlindMode),
                 currentStageIdx: 0,
                 score: 0,
                 enemies: [],
@@ -1336,13 +1727,21 @@
                 killsInStage: 0,
                 stageClearing: false,
                 boss: null,
+                bossFireball: null,
                 bossWaveCount: 0,
                 bossLockedPartId: null,
-                hp: 100,
-                maxHp: 100,
-                scoreMult: 1.0,
+                hp: cls.hp,
+                maxHp: cls.hp,
+                scoreMult: cls.scoreMult,
                 speedMult: 1.0,
-                shield: false,
+                shield: cls.startShield,
+                feverThreshold: cls.feverThreshold,
+                runeChance: cls.runeChance,
+                frostBonus: cls.frostBonus,
+                anchorHeal: false,
+                chainBolt: false,
+                comboShield: false,
+                heroAttackAnim: 0,
                 combo: 0,
                 maxCombo: 0,
                 feverActive: false,
@@ -1362,6 +1761,17 @@
                 godMode: false,
                 usedCheat: false
             };
+
+            const classBadge = document.getElementById('class-hud-badge');
+            if (classBadge) {
+                classBadge.innerText = cls.shortName;
+                classBadge.className = cls.hudClass;
+            }
+            const blindBadge = document.getElementById('blind-hud-badge');
+            if (blindBadge) {
+                blindBadge.classList.toggle('hidden', !gameState.blindMode);
+            }
+
             document.getElementById('auto-mode-indicator').style.display = 'none';
             document.getElementById('god-mode-indicator').style.display = 'none';
             document.getElementById('fever-badge').classList.add('hidden');
@@ -1380,6 +1790,7 @@
             gameState.enemies = [];
             gameState.projectiles = [];
             gameState.boss = null;
+            gameState.bossFireball = null;
             gameState.bossLockedPartId = null;
             document.getElementById('boss-hud').classList.remove('visible');
             
@@ -1397,7 +1808,7 @@
             const dt = Math.min(Math.max(timestamp - lastTime, 0), 100);
             lastTime = timestamp;
 
-            if (!isImePaused) {
+            if (!isImePaused && !isUserPaused) {
                 update(dt);
             }
             if (gameState.status !== 'PLAYING') return;
@@ -1417,6 +1828,10 @@
 
             if (gameState.frostTimer > 0) {
                 gameState.frostTimer -= dt;
+            }
+
+            if (gameState.heroAttackAnim > 0) {
+                gameState.heroAttackAnim = Math.max(0, gameState.heroAttackAnim - dt);
             }
 
             if (gameState.feverActive) {
@@ -1449,16 +1864,45 @@
 
                 if (gameState.status !== 'PLAYING') return;
 
-                const allDestroyed = gameState.boss.parts.every(p => p.isDestroyed);
+                // Boss Dark Fireball Cast & Movement
+                if (!gameState.stageClearing && gameState.boss) {
+                    if (!gameState.bossFireball) {
+                        if (gameState.frostTimer <= 0) {
+                            gameState.boss.castTimer = (gameState.boss.castTimer ?? 4500) - dt;
+                        }
+                        if (gameState.boss.castTimer <= 0) {
+                            spawnBossFireball(stage);
+                            gameState.boss.castTimer = 5200;
+                        }
+                    } else {
+                        const fbSpeed = (gameState.frostTimer > 0 ? 0.35 : 1.15) * gameState.speedMult;
+                        gameState.bossFireball.y += fbSpeed * (dt / 16);
+                        gameState.bossFireball.pulse = (gameState.bossFireball.pulse || 0) + dt * 0.008;
+
+                        if (gameState.bossFireball.y >= canvas.height - 76) {
+                            const fx = gameState.bossFireball.x;
+                            const fy = gameState.bossFireball.y;
+                            gameState.bossFireball = null;
+                            createParticles(fx, fy, '#ef4444');
+                            createFloatingText(fx, fy - 20, "☄️ 暗黑火球命中! -18", "#ef4444", 24, true);
+                            takeDamage(18);
+                            shakeScreen();
+                            if (gameState.status !== 'PLAYING') return;
+                        }
+                    }
+                }
+
+                const allDestroyed = gameState.boss && gameState.boss.parts.every(p => p.isDestroyed);
                 
                 if (allDestroyed) {
                     createParticles(gameState.boss.x, gameState.boss.y, '#ffd700');
                     createParticles(gameState.boss.x - 60, gameState.boss.y + 60, '#ffd700');
                     createParticles(gameState.boss.x + 60, gameState.boss.y + 60, '#ffd700');
                     
-                    const bossScore = Math.round(2500 * gameState.scoreMult * (gameState.feverActive ? 2 : 1));
+                    const bossScore = Math.round(2500 * getEffectiveScoreMult());
                     gameState.score += bossScore;
                     gameState.boss = null;
+                    gameState.bossFireball = null;
                     gameState.bossLockedPartId = null;
                     gameState.stageClearing = true;
                     document.getElementById('boss-hud').classList.remove('visible');
@@ -1580,19 +2024,20 @@
         function triggerRuneEffect(runeType, x, y) {
             playSound('powerup');
             if (runeType === 'frost') {
-                gameState.frostTimer = 3500;
+                gameState.frostTimer = 3500 + (gameState.frostBonus || 0);
                 createFloatingText(x, y, "❄️ 全場暴風雪凍結！", "#38bdf8", 24);
                 createParticles(x, y, '#38bdf8');
             } else if (runeType === 'bomb') {
                 createFloatingText(x, y, "💣 全屏聖光爆炎！", "#f87171", 24);
                 shakeScreen();
                 let aliveKills = 0;
+                const bombScorePerKill = Math.round(50 * getEffectiveScoreMult());
                 for (let i = gameState.enemies.length - 1; i >= 0; i--) {
                     const enemy = gameState.enemies[i];
                     createParticles(enemy.x, enemy.y, '#f87171');
                     if (!enemy.isDying) {
                         aliveKills++;
-                        gameState.score += 50;
+                        gameState.score += bombScorePerKill;
                     }
                 }
                 gameState.killsInStage += aliveKills;
@@ -1611,7 +2056,7 @@
             const speed = (stage.enemySpeedBase + (Math.random() * 0.4)) * gameState.speedMult * speedMod;
             
             let rune = null;
-            if (Math.random() < 0.12) {
+            if (Math.random() < (gameState.runeChance || 0.12)) {
                 const runePool = ['frost', 'bomb', 'potion'];
                 rune = runePool[Math.floor(Math.random() * runePool.length)];
             }
@@ -1662,8 +2107,10 @@
             gameState.boss = {
                 x: canvas.width / 2,
                 y: 140,
+                castTimer: 4200,
                 parts: parts
             };
+            gameState.bossFireball = null;
             gameState.bossLockedPartId = null;
             
             const bossHud = document.getElementById('boss-hud');
@@ -1673,7 +2120,70 @@
             createFloatingText(canvas.width/2, canvas.height/2, "⚠️ BOSS 降臨！", "#ff0000", 55);
         }
 
+        function spawnBossFireball(stage) {
+            if (!gameState.boss || gameState.stageClearing) return;
+            const word = pickParryWord(stage);
+            const offsetX = (Math.random() - 0.5) * Math.min(260, canvas.width * 0.3);
+            gameState.bossFireball = {
+                x: Math.max(90, Math.min(canvas.width - 90, gameState.boss.x + offsetX)),
+                y: gameState.boss.y + 40,
+                word: word,
+                typedIndex: 0,
+                pulse: 0
+            };
+            playSound('fireball_cast');
+            createFloatingText(gameState.bossFireball.x, gameState.bossFireball.y - 25, "☄️ 魔王詠唱！輸入咒語彈反！", "#fb923c", 20);
+        }
+
+        function triggerBossParry() {
+            if (!gameState.bossFireball) return;
+            const fx = gameState.bossFireball.x;
+            const fy = gameState.bossFireball.y;
+            gameState.bossFireball = null;
+
+            playSound('parry');
+            const parryScore = Math.round(800 * getEffectiveScoreMult());
+            gameState.score += parryScore;
+            gameState.hp = Math.min(gameState.maxHp, gameState.hp + 10);
+
+            createParticles(fx, fy, '#facc15');
+            createParticles(fx, fy, '#38bdf8');
+            createFloatingText(fx, fy - 20, `⚡ PERFECT PARRY! +${parryScore} (+10 HP)`, "#facc15", 26);
+
+            if (gameState.boss) {
+                gameState.boss.y = Math.max(110, gameState.boss.y - 45);
+                const aliveParts = gameState.boss.parts.filter(p => !p.isDestroyed);
+                if (aliveParts.length > 0) {
+                    const targetPart = (gameState.bossLockedPartId && aliveParts.find(p => p.id === gameState.bossLockedPartId)) || aliveParts[0];
+                    const tx = gameState.boss.x + targetPart.offset.x;
+                    const ty = gameState.boss.y + targetPart.offset.y;
+                    shootProjectile(tx, ty, '#facc15');
+                    targetPart.typedIndex = Math.min(targetPart.word.length, targetPart.typedIndex + 2);
+                    createParticles(tx, ty, '#facc15');
+                    if (targetPart.typedIndex >= targetPart.word.length) {
+                        targetPart.isDestroyed = true;
+                        if (gameState.bossLockedPartId === targetPart.id) {
+                            gameState.bossLockedPartId = null;
+                        }
+                        playSound('boss_part_break');
+                        createFloatingText(tx, ty, `${targetPart.label} 彈反擊碎!`, '#fde047', 22);
+                        gameState.score += Math.round(500 * getEffectiveScoreMult());
+                    }
+                }
+                updateBossHUD();
+            }
+            shakeScreen();
+            updateHUD();
+        }
+
         function performAutoAttack() {
+            if (gameState.bossFireball) {
+                const fbChar = gameState.bossFireball.word[gameState.bossFireball.typedIndex];
+                if (fbChar) {
+                    executeKey(fbChar);
+                    return;
+                }
+            }
             if (gameState.boss) {
                 const aliveParts = gameState.boss.parts.filter(p => !p.isDestroyed);
                 if (aliveParts.length > 0) {
@@ -1729,6 +2239,14 @@
 
             if (gameState.status !== 'PLAYING') return;
 
+            if (e.key === 'Escape' && !isImePaused) {
+                if (e.preventDefault) e.preventDefault();
+                togglePause();
+                return;
+            }
+
+            if (isUserPaused) return;
+
             if (isImePaused && e.key && e.key.length === 1 && /[a-zA-Z]/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
                 dismissImeModal();
             } else if (isImePaused || isComposing) {
@@ -1765,8 +2283,26 @@
             // Highlight guide bar key on press
             highlightGuideKey(key, false);
 
-            // Boss Combat
+            // Boss Combat (Fireball Parry Priority + Non-Punishing Boss Part Fallback)
             if (gameState.boss) {
+                if (gameState.bossFireball && gameState.bossFireball.word[gameState.bossFireball.typedIndex] === key) {
+                    registerCorrectHit(key);
+                    highlightGuideKey(key, true);
+                    if (isAnchorKey(key) && gameState.anchorHeal) {
+                        gameState.hp = Math.min(gameState.maxHp, gameState.hp + 2);
+                    }
+                    gameState.bossFireball.typedIndex++;
+                    shootProjectile(gameState.bossFireball.x, gameState.bossFireball.y, '#fb923c');
+                    playSound(isAnchorKey(key) ? 'anchor_chime' : 'shoot', { combo: gameState.combo });
+
+                    if (gameState.bossFireball.typedIndex >= gameState.bossFireball.word.length) {
+                        triggerBossParry();
+                    } else {
+                        updateHUD();
+                    }
+                    return;
+                }
+
                 let hitPart = null;
 
                 if (gameState.bossLockedPartId) {
@@ -1789,6 +2325,9 @@
                 if (hitPart) {
                     registerCorrectHit(key);
                     highlightGuideKey(key, true);
+                    if (isAnchorKey(key) && gameState.anchorHeal) {
+                        gameState.hp = Math.min(gameState.maxHp, gameState.hp + 2);
+                    }
                     hitPart.typedIndex++;
                     
                     const targetX = gameState.boss.x + hitPart.offset.x;
@@ -1807,8 +2346,10 @@
                         playSound('boss_part_break');
                         createParticles(targetX, targetY, hitPart.color);
                         createFloatingText(targetX, targetY, `${hitPart.label} 破壞!`, '#fff', 22);
-                        gameState.score += Math.round(500 * gameState.scoreMult * (gameState.feverActive ? 2 : 1));
+                        gameState.score += Math.round(500 * getEffectiveScoreMult());
                         shakeScreen();
+                        updateHUD();
+                    } else {
                         updateHUD();
                     }
                     updateBossHUD();
@@ -1841,11 +2382,14 @@
                 shootProjectile(enemy.x, enemy.y, projColor, enemy);
                 
                 // Bonus for Anchor Key
-                let earnedScore = Math.round(100 * gameState.scoreMult * (gameState.feverActive ? 2 : 1));
+                let earnedScore = Math.round(100 * getEffectiveScoreMult());
                 if (isAnchorKey(key)) {
-                    earnedScore += 50;
+                    earnedScore += Math.round(50 * (gameState.blindMode ? 1.25 : 1));
+                    if (gameState.anchorHeal) {
+                        gameState.hp = Math.min(gameState.maxHp, gameState.hp + 2);
+                    }
                     playSound('anchor_chime');
-                    createFloatingText(enemy.x, enemy.y - 25, "⚓ 食指錨定! +50", "#facc15", 20);
+                    createFloatingText(enemy.x, enemy.y - 25, gameState.anchorHeal ? "⚓ 食指共鳴! +HP" : "⚓ 食指錨定! +50", "#facc15", 20);
                 } else {
                     playSound('shoot', { combo: gameState.combo });
                 }
@@ -1873,12 +2417,34 @@
                 comboBadge.classList.remove('hidden');
             }
 
-            if (gameState.combo === 10) {
+            const feverAt = gameState.feverThreshold || 20;
+            if (gameState.combo === 10 && feverAt > 10) {
                 createFloatingText(canvas.width/2, canvas.height/2 + 80, "GREAT! 10 COMBO", "#60a5fa", 26);
-            } else if (gameState.combo === 20) {
+            } else if (gameState.combo === feverAt) {
                 triggerFeverMode();
-            } else if (gameState.combo > 20 && gameState.combo % 10 === 0) {
+            } else if (gameState.combo > feverAt && gameState.combo % 10 === 0) {
+                triggerFeverMode();
                 createFloatingText(canvas.width/2, canvas.height/2 + 80, `${gameState.combo} COMBO FEVER!`, "#f59e0b", 30);
+            }
+
+            // Synergy Buff: Chain Bolt every 12 combo
+            if (gameState.chainBolt && gameState.combo > 0 && gameState.combo % 12 === 0 && !gameState.boss) {
+                const candidates = gameState.enemies.filter(en => !en.isDying && en.y > 0).sort((a, b) => b.y - a.y);
+                if (candidates.length > 0) {
+                    const boltTarget = candidates[0];
+                    boltTarget.isDying = true;
+                    shootProjectile(boltTarget.x, boltTarget.y, '#38bdf8', boltTarget);
+                    gameState.score += Math.round(80 * getEffectiveScoreMult());
+                    gameState.killsInStage++;
+                    createFloatingText(boltTarget.x, boltTarget.y - 20, "⚡ 雷霆連擊!", "#38bdf8", 18);
+                }
+            }
+
+            // Synergy Buff: Combo Shield every 30 combo
+            if (gameState.comboShield && gameState.combo > 0 && gameState.combo % 30 === 0 && !gameState.shield) {
+                gameState.shield = true;
+                createFloatingText(canvas.width/2, canvas.height/2 + 40, "🛡️ 聖光護體補充!", "#60a5fa", 24);
+                updateHUD();
             }
         }
 
@@ -1912,9 +2478,10 @@
         }
 
         function shootProjectile(tx, ty, color = '#fbbf24', enemyRef = null) {
+            gameState.heroAttackAnim = 180;
             gameState.projectiles.push({
                 x: canvas.width / 2,
-                y: canvas.height - 75,
+                y: getHeroAnchorY() - 12,
                 targetX: tx,
                 targetY: ty,
                 color: color,
@@ -1982,7 +2549,8 @@
         function levelComplete(customTitle) {
             if (gameState.status !== 'PLAYING') return;
             gameState.status = 'UPGRADE';
-            beginPauseTimer();
+            updatePauseButtonUI();
+            syncPauseTimer();
             playSound('powerup');
             
             const notify = document.getElementById('level-notify');
@@ -2049,31 +2617,156 @@
                 gameState.hp += buff.val;
             } else if (buff.type === 'shield') {
                 gameState.shield = true;
+            } else if (buff.type === 'flag' && buff.flag) {
+                gameState[buff.flag] = true;
             }
 
             document.getElementById('upgrade-menu').classList.add('hidden');
             document.getElementById('upgrade-menu').classList.remove('flex');
-            endPauseTimer();
             
             if (LEVELS[gameState.currentStageIdx].isInfinite) {
                 gameState.status = 'PLAYING';
+                syncPauseTimer();
+                updatePauseButtonUI();
                 updateHUD();
                 lastTime = performance.now();
                 animationId = requestAnimationFrame(loop);
             } else {
                 startStage(gameState.currentStageIdx + 1);
                 gameState.status = 'PLAYING';
+                syncPauseTimer();
+                updatePauseButtonUI();
                 updateHUD();
                 lastTime = performance.now();
                 animationId = requestAnimationFrame(loop);
             }
         }
 
+        function drawDefenseAndHero(ctx, stage) {
+            const wallY = canvas.height - 62;
+            const cx = canvas.width / 2;
+            const heroY = getHeroAnchorY();
+
+            // Battlement Defense Line across Campus Gate
+            ctx.save();
+            ctx.strokeStyle = gameState.feverActive ? 'rgba(250, 204, 21, 0.7)' : 'rgba(56, 189, 248, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.moveTo(0, wallY);
+            ctx.lineTo(canvas.width, wallY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Stone Battlements along bottom defense wall
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, wallY, canvas.width, canvas.height - wallY);
+            ctx.fillStyle = '#1e293b';
+            for (let bx = 12; bx < canvas.width; bx += 44) {
+                ctx.fillRect(bx, wallY - 8, 24, 10);
+            }
+
+            // Elevated Guardian Altar Platform if Keyboard Guide is visible
+            if (!gameState.blindMode) {
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = stage ? stage.color : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cx - 42, heroY + 8, 84, 12, 4);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Fever Golden Aura
+            if (gameState.feverActive) {
+                ctx.shadowBlur = 22;
+                ctx.shadowColor = '#facc15';
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(cx, heroY - 6, 26, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Shield Bubble
+            if (gameState.shield) {
+                ctx.strokeStyle = 'rgba(96, 165, 250, 0.85)';
+                ctx.fillStyle = 'rgba(59, 130, 246, 0.14)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, heroY - 6, 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Pixel Hero Sprite (customized by class + attack lunge)
+            const lunge = gameState.heroAttackAnim > 0 ? -6 : 0;
+            const hy = heroY + lunge;
+            const cls = gameState.heroClass || 'knight';
+
+            if (cls === 'knight') {
+                // Cape & Armor
+                ctx.fillStyle = '#1d4ed8';
+                ctx.fillRect(cx - 11, hy - 10, 22, 16);
+                ctx.fillStyle = '#93c5fd';
+                ctx.fillRect(cx - 8, hy - 20, 16, 12); // Helmet
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(cx - 3, hy - 24, 6, 4); // Plume
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(cx - 5, hy - 16, 10, 3); // Visor
+                // Shield & Sword
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(cx - 16, hy - 10, 6, 13);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(cx + 11, hy - 24, 4, 16);
+            } else if (cls === 'ranger') {
+                // Emerald Cloak & Hood
+                ctx.fillStyle = '#047857';
+                ctx.fillRect(cx - 10, hy - 10, 20, 16);
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(cx - 8, hy - 21, 16, 12); // Hood
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(cx - 4, hy - 16, 8, 5); // Face
+                // Bow
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(cx, hy - 14, 14, Math.PI * 1.15, Math.PI * 1.85);
+                ctx.stroke();
+            } else {
+                // Arcane Robe & Pointed Hat
+                ctx.fillStyle = '#6d28d9';
+                ctx.fillRect(cx - 10, hy - 10, 20, 16);
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(cx - 5, hy - 18, 10, 7);
+                ctx.fillStyle = '#4c1d95';
+                ctx.beginPath();
+                ctx.moveTo(cx - 12, hy - 17);
+                ctx.lineTo(cx + 12, hy - 17);
+                ctx.lineTo(cx, hy - 30);
+                ctx.closePath();
+                ctx.fill();
+                // Arcane Staff Orb
+                ctx.fillStyle = '#c084fc';
+                ctx.fillRect(cx + 12, hy - 22, 3, 24);
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(cx + 13.5, hy - 24, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
         function draw() {
-            ctx.fillStyle = 'rgba(11, 15, 25, 0.4)'; 
+            ctx.fillStyle = 'rgba(11, 15, 25, 0.45)'; 
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             const stage = LEVELS[gameState.currentStageIdx];
+            const maskLetters = Boolean(isUserPaused || isImePaused);
+
+            // Defense Wall & Pixel Hero
+            drawDefenseAndHero(ctx, stage);
 
             // Boss
             if (gameState.boss) {
@@ -2130,7 +2823,7 @@
                     const startX = px - (part.word.length * charWidth) / 2 + 8;
 
                     for (let i = 0; i < part.word.length; i++) {
-                        const char = part.word[i];
+                        const char = maskLetters ? '?' : part.word[i];
                         const cx = startX + (i * charWidth);
                         
                         if (i < part.typedIndex) {
@@ -2149,13 +2842,55 @@
                 });
             }
 
+            // Boss Dark Fireball (Parry Mechanic)
+            if (gameState.bossFireball) {
+                const fb = gameState.bossFireball;
+                const radius = 28 + Math.sin(fb.pulse || 0) * 4;
+                ctx.save();
+                ctx.shadowBlur = 26;
+                ctx.shadowColor = '#f97316';
+                ctx.fillStyle = '#7c2d12';
+                ctx.beginPath();
+                ctx.arc(fb.x, fb.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#facc15';
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.font = "bold 10px 'Noto Sans TC', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillStyle = '#fde047';
+                ctx.fillText("🔥 限時彈反!", fb.x, fb.y - radius - 10);
+
+                const cw = 16;
+                const wordW = fb.word.length * cw + 16;
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.82)';
+                ctx.strokeStyle = '#fb923c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(fb.x - wordW / 2, fb.y - 14, wordW, 28, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = "bold 16px 'Press Start 2P'";
+                ctx.textBaseline = "middle";
+                const sx = fb.x - (fb.word.length * cw) / 2 + 8;
+                for (let i = 0; i < fb.word.length; i++) {
+                    const ch = maskLetters ? '?' : fb.word[i];
+                    ctx.fillStyle = i < fb.typedIndex ? '#4ade80' : (i === fb.typedIndex ? '#facc15' : '#fed7aa');
+                    ctx.fillText(ch, sx + i * cw, fb.y + 1);
+                }
+                ctx.restore();
+            }
+
             // Enemies (Color-coded by Row + Anchor Key Bump)
             gameState.enemies.forEach(e => {
                 const boxSize = 54;
                 const bx = e.x - boxSize / 2;
                 const by = e.y - boxSize / 2;
-                const isAnchor = isAnchorKey(e.char);
-                const rowColor = getKeyColor(e.char);
+                const isAnchor = !maskLetters && isAnchorKey(e.char);
+                const rowColor = maskLetters ? '#64748b' : getKeyColor(e.char);
 
                 ctx.shadowBlur = isAnchor ? 25 : (e.rune ? 20 : 12);
                 ctx.shadowColor = isAnchor ? '#facc15' : (e.rune ? '#f59e0b' : (gameState.frostTimer > 0 ? '#38bdf8' : rowColor));
@@ -2183,12 +2918,12 @@
 
                 drawMonsterPixelIcon(ctx, e.x, e.y - 14, e.monsterType, e.rune, isAnchor);
 
-                // Letter colored by Row Color
+                // Letter colored by Row Color (masked as '?' when paused)
                 ctx.font = "bold 24px 'Press Start 2P'";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 ctx.fillStyle = isAnchor ? '#fef08a' : (e.rune ? '#facc15' : rowColor);
-                ctx.fillText(e.char, e.x, e.y + 7);
+                ctx.fillText(maskLetters ? '?' : e.char, e.x, e.y + 7);
             });
 
             // Projectiles
@@ -2347,13 +3082,21 @@
             if (upgradeMenuTimer) { clearTimeout(upgradeMenuTimer); upgradeMenuTimer = null; }
             if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
             gameState.boss = null;
+            gameState.bossFireball = null;
             gameState.stageClearing = false;
             isComposing = false;
             isImePaused = false;
+            isUserPaused = false;
             endPauseTimer();
             stopBGM();
+            updatePauseButtonUI();
             document.getElementById('ime-modal').classList.add('hidden');
             document.getElementById('ime-modal').classList.remove('flex');
+            const pauseModal = document.getElementById('pause-modal');
+            if (pauseModal) {
+                pauseModal.classList.add('hidden');
+                pauseModal.classList.remove('flex');
+            }
             document.getElementById('boss-hud').classList.remove('visible');
             document.getElementById('hud').classList.add('hidden');
             document.getElementById('keyboard-guide-bar').classList.add('hidden');
@@ -2398,7 +3141,7 @@
             }
 
             const accuracy = gameState.totalKeystrokes > 0 
-                ? Math.round((gameState.correctKeystrokes / gameState.totalKeystrokes) * 100) 
+                ? Math.min(100, Math.round((gameState.correctKeystrokes / gameState.totalKeystrokes) * 100)) 
                 : 100;
             const wpm = Math.round((gameState.correctKeystrokes / 5) / durationMin);
 
@@ -2409,6 +3152,9 @@
                 rank = 'A 級 • 菁英鍵盤衛士 ⚔️';
             } else if (accuracy >= 80 && wpm >= 14) {
                 rank = 'B 級 • 勇敢冒險者 🛡️';
+            }
+            if (gameState.blindMode) {
+                rank += ' (盲打大師)';
             }
             document.getElementById('rank-badge').innerText = rank;
 
@@ -2447,6 +3193,12 @@
                 usedCheat: Boolean(gameState.usedCheat)
             };
             hasSubmittedScore = false;
+
+            const clsInfo = HERO_CLASSES[gameState.heroClass] || HERO_CLASSES.knight;
+            const certClassBadge = document.getElementById('cert-class-badge');
+            if (certClassBadge) certClassBadge.innerText = clsInfo.badgeLabel;
+            const certBlindBadge = document.getElementById('cert-blind-badge');
+            if (certBlindBadge) certBlindBadge.classList.toggle('hidden', !gameState.blindMode);
 
             const progBadge = document.getElementById('cert-progress-badge');
             if (progBadge) progBadge.innerText = `進度：${stageProgress}`;
