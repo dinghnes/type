@@ -3,10 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>西寧校園守護者 - 勇者攻城篇 V4.1 PRO (當次測驗專表・一鍵清空・自動交卷版)</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>西寧校園守護者 - 勇者攻城篇 V4.2 PRO (大螢幕清晰・教師考場全自動評量版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+        html {
+            font-size: clamp(15px, min(1.05vw, 1.82vh), 20.5px);
+        }
 
         body {
             background-color: #0b0f19;
@@ -219,13 +224,14 @@
 
         /* Audio & Control Buttons */
         .top-btn {
-            background: rgba(17, 24, 39, 0.85);
-            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(17, 24, 39, 0.9);
+            border: 1.5px solid rgba(255,255,255,0.25);
             color: white;
             cursor: pointer;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 12px;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 700;
             transition: all 0.2s;
             pointer-events: auto;
             backdrop-filter: blur(4px);
@@ -246,21 +252,28 @@
             100% { filter: brightness(1.15); }
         }
 
-        /* Mini Keyboard Finger Guide */
+        /* Mini Keyboard Finger Guide (Scaled up for Classroom Displays) */
         .guide-key {
-            width: 28px;
-            height: 28px;
+            width: 36px;
+            height: 36px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: 'Press Start 2P', monospace;
-            font-size: 10px;
-            border-radius: 4px;
-            background: rgba(15, 23, 42, 0.8);
+            font-size: 13px;
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.85);
             border-width: 2px;
             color: #e2e8f0;
             transition: all 0.15s;
             position: relative;
+        }
+        @media (max-width: 640px) {
+            .guide-key {
+                width: 27px;
+                height: 27px;
+                font-size: 10px;
+            }
         }
         .guide-key.top-row {
             border-color: #38bdf8;
@@ -301,18 +314,18 @@
         }
         .guide-key .finger-dot {
             position: absolute;
-            top: 2px;
-            right: 2px;
-            width: 5px;
-            height: 5px;
+            top: 3px;
+            right: 3px;
+            width: 6px;
+            height: 6px;
             border-radius: 9999px;
-            opacity: 0.9;
+            opacity: 0.95;
         }
         .kb-hand-split {
-            width: 2px;
-            height: 24px;
-            background: linear-gradient(to bottom, transparent, rgba(250, 204, 21, 0.75), transparent);
-            margin: 0 3px;
+            width: 3px;
+            height: 30px;
+            background: linear-gradient(to bottom, transparent, rgba(250, 204, 21, 0.85), transparent);
+            margin: 0 4px;
             align-self: center;
             border-radius: 2px;
         }
@@ -334,6 +347,14 @@
             background: linear-gradient(to bottom, #a78bfa, #7c3aed);
             box-shadow: 0 0 20px rgba(139, 92, 246, 0.75);
         }
+        .btn-teacher {
+            background: linear-gradient(to bottom, #0d9488, #0f766e);
+            border-color: #134e4a;
+        }
+        .btn-teacher:hover {
+            background: linear-gradient(to bottom, #14b8a6, #0d9488);
+            box-shadow: 0 0 22px rgba(20, 184, 166, 0.8);
+        }
         .scope-pill {
             transition: all 0.15s ease;
             cursor: pointer;
@@ -345,17 +366,17 @@
             box-shadow: 0 0 10px rgba(250, 204, 21, 0.3);
         }
         .heatmap-key {
-            width: 28px;
-            height: 30px;
-            border-radius: 5px;
+            width: 36px;
+            height: 38px;
+            border-radius: 6px;
             border: 1.5px solid #334155;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             font-family: 'Press Start 2P', monospace;
-            font-size: 9px;
-            line-height: 1.1;
+            font-size: 11px;
+            line-height: 1.15;
             cursor: pointer;
             transition: transform 0.12s ease;
         }
@@ -425,167 +446,170 @@
         <div class="castle-silhouette"></div>
         <div id="fire-container" class="absolute w-full h-full pointer-events-none"></div>
 
-        <div class="relative z-10 text-center flex flex-col items-center max-w-4xl px-4 my-auto">
-            <div class="mb-1 text-yellow-500 font-bold tracking-[0.4em] text-xs uppercase pixel-font">Xining Typing RPG • V4.1 PRO</div>
-            <h1 class="text-4xl md:text-6xl mb-3 pixel-font hero-title leading-tight">
+        <div class="relative z-10 text-center flex flex-col items-center w-[94%] max-w-[78rem] px-4 my-auto">
+            <div class="mb-1.5 text-yellow-500 font-bold tracking-[0.35em] text-xs md:text-sm uppercase pixel-font">Xining Typing RPG • V4.2 PRO</div>
+            <h1 class="text-5xl md:text-6xl xl:text-7xl mb-4 pixel-font hero-title leading-tight">
                 西寧校園守護者
             </h1>
             
-            <div class="bg-black/80 p-4 rounded-xl backdrop-blur-md border border-yellow-500/30 mb-3.5 w-full shadow-[0_0_30px_rgba(0,0,0,0.9)]">
-                <h2 class="text-base md:text-lg text-yellow-400 font-bold mb-2.5 pixel-font drop-shadow-md">⚠️ 十指盲打定位與色彩引導系統 ⚠️</h2>
+            <div class="bg-black/80 p-5 md:p-7 rounded-2xl backdrop-blur-md border-2 border-yellow-500/35 mb-5 w-full shadow-[0_0_40px_rgba(0,0,0,0.9)]">
+                <h2 class="text-lg md:text-2xl text-yellow-400 font-bold mb-4 pixel-font drop-shadow-md">⚠️ 十指盲打定位與色彩引導系統 ⚠️</h2>
                 
                 <!-- Color Coding Legend (Top/Home/Bottom & Anchor Keys) -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-3 text-xs text-left">
-                    <div class="bg-sky-950/60 p-2.5 rounded-lg border-l-4 border-sky-400">
-                        <div class="text-sky-300 font-bold flex items-center gap-1 mb-0.5">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4 text-left">
+                    <div class="bg-sky-950/65 p-3.5 md:p-4 rounded-xl border-l-4 border-sky-400">
+                        <div class="text-sky-300 font-bold flex items-center gap-1.5 mb-1 text-sm md:text-base">
                             <span>🔵 上排伸展</span>
-                            <span class="text-[10px] font-mono text-gray-300">(Q~P)</span>
+                            <span class="text-xs font-mono text-gray-300">(Q~P)</span>
                         </div>
-                        <p class="text-gray-300 text-[11px]">手指由基準鍵向上伸展擊打</p>
+                        <p class="text-gray-200 text-xs md:text-sm">手指由基準鍵向上伸展擊打</p>
                     </div>
-                    <div class="bg-emerald-950/60 p-2.5 rounded-lg border-l-4 border-emerald-400">
-                        <div class="text-emerald-300 font-bold flex items-center gap-1 mb-0.5">
+                    <div class="bg-emerald-950/65 p-3.5 md:p-4 rounded-xl border-l-4 border-emerald-400">
+                        <div class="text-emerald-300 font-bold flex items-center gap-1.5 mb-1 text-sm md:text-base">
                             <span>🟢 中排基準</span>
-                            <span class="text-[10px] font-mono text-gray-300">(A~L)</span>
+                            <span class="text-xs font-mono text-gray-300">(A~L)</span>
                         </div>
-                        <p class="text-gray-300 text-[11px]">十指大本營，打完立刻歸位</p>
+                        <p class="text-gray-200 text-xs md:text-sm">十指大本營，打完立刻歸位</p>
                     </div>
-                    <div class="bg-orange-950/60 p-2.5 rounded-lg border-l-4 border-orange-400">
-                        <div class="text-orange-300 font-bold flex items-center gap-1 mb-0.5">
+                    <div class="bg-orange-950/65 p-3.5 md:p-4 rounded-xl border-l-4 border-orange-400">
+                        <div class="text-orange-300 font-bold flex items-center gap-1.5 mb-1 text-sm md:text-base">
                             <span>🟠 下排勾取</span>
-                            <span class="text-[10px] font-mono text-gray-300">(Z~M)</span>
+                            <span class="text-xs font-mono text-gray-300">(Z~M)</span>
                         </div>
-                        <p class="text-gray-300 text-[11px]">手指微屈曲向下勾取擊打</p>
+                        <p class="text-gray-200 text-xs md:text-sm">手指微屈曲向下勾取擊打</p>
                     </div>
-                    <div class="bg-amber-950/60 p-2.5 rounded-lg border-l-4 border-yellow-400">
-                        <div class="text-yellow-300 font-bold flex items-center gap-1 mb-0.5">
+                    <div class="bg-amber-950/65 p-3.5 md:p-4 rounded-xl border-l-4 border-yellow-400">
+                        <div class="text-yellow-300 font-bold flex items-center gap-1.5 mb-1 text-sm md:text-base">
                             <span>⚓ 食指錨點</span>
-                            <span class="text-[10px] font-mono text-white">(F & J)</span>
+                            <span class="text-xs font-mono text-white">(F & J)</span>
                         </div>
-                        <p class="text-gray-300 text-[11px]">摸鍵盤凸起定位！專屬加分</p>
+                        <p class="text-gray-200 text-xs md:text-sm">摸鍵盤凸起定位！專屬加分</p>
                     </div>
                 </div>
 
                 <!-- Hero Class Selection -->
-                <div class="border-t border-white/10 pt-2.5 mb-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span class="text-xs font-bold text-yellow-300">🧙‍♂️ 選擇守護者職業：</span>
-                        <label id="blind-mode-toggle" onclick="toggleBlindMode()" class="flex items-center gap-2 px-3 py-1 rounded-full border border-white/20 bg-gray-900/90 hover:border-yellow-400 cursor-pointer text-xs transition-all">
-                            <span id="blind-mode-check" class="w-4 h-4 rounded border border-gray-400 flex items-center justify-center text-[10px] font-bold"></span>
+                <div class="border-t border-white/15 pt-3.5 mb-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="text-sm md:text-base font-bold text-yellow-300">🧙‍♂️ 選擇守護者職業：</span>
+                        <label id="blind-mode-toggle" onclick="toggleBlindMode()" class="flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/25 bg-gray-900/90 hover:border-yellow-400 cursor-pointer text-xs md:text-sm transition-all">
+                            <span id="blind-mode-check" class="w-5 h-5 rounded border border-gray-400 flex items-center justify-center text-xs font-bold"></span>
                             <span class="text-amber-300 font-bold">🙈 盲打大師挑戰</span>
-                            <span class="text-[10px] text-gray-300 hidden sm:inline">（隱藏鍵盤引導 • 得分 ×1.25 + 專屬金章）</span>
+                            <span class="text-xs text-gray-300 hidden sm:inline">（隱藏鍵盤引導 • 得分 ×1.25 + 專屬金章）</span>
                         </label>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-left text-xs">
-                        <div id="class-card-knight" onclick="selectHeroClass('knight')" class="hero-class-card selected p-2.5 rounded-lg border-2 border-gray-700 bg-gray-900/70 flex items-center gap-2.5">
-                            <div class="text-2xl">🛡️</div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-left">
+                        <div id="class-card-knight" onclick="selectHeroClass('knight')" class="hero-class-card selected p-3.5 md:p-4 rounded-xl border-2 border-gray-700 bg-gray-900/75 flex items-center gap-3.5">
+                            <div class="text-3xl md:text-4xl">🛡️</div>
                             <div>
-                                <div class="font-bold text-sky-300">博學聖騎士 <span class="text-[10px] text-yellow-300 font-normal">推薦新手</span></div>
-                                <div class="text-[11px] text-gray-300">HP 130 • 開局自帶一層聖盾</div>
+                                <div class="font-bold text-sky-300 text-sm md:text-base">博學聖騎士 <span class="text-xs text-yellow-300 font-normal">推薦新手</span></div>
+                                <div class="text-xs md:text-sm text-gray-200 mt-0.5">HP 130 • 開局自帶一層聖盾</div>
                             </div>
                         </div>
-                        <div id="class-card-ranger" onclick="selectHeroClass('ranger')" class="hero-class-card p-2.5 rounded-lg border-2 border-gray-700 bg-gray-900/70 flex items-center gap-2.5">
-                            <div class="text-2xl">🏹</div>
+                        <div id="class-card-ranger" onclick="selectHeroClass('ranger')" class="hero-class-card p-3.5 md:p-4 rounded-xl border-2 border-gray-700 bg-gray-900/75 flex items-center gap-3.5">
+                            <div class="text-3xl md:text-4xl">🏹</div>
                             <div>
-                                <div class="font-bold text-emerald-300">群英疾風遊俠 <span class="text-[10px] text-cyan-300 font-normal">衝榜首選</span></div>
-                                <div class="text-[11px] text-gray-300">15 連擊即進狂熱 • 得分 ×1.1</div>
+                                <div class="font-bold text-emerald-300 text-sm md:text-base">群英疾風遊俠 <span class="text-xs text-cyan-300 font-normal">衝榜首選</span></div>
+                                <div class="text-xs md:text-sm text-gray-200 mt-0.5">15 連擊即進狂熱 • 得分 ×1.1</div>
                             </div>
                         </div>
-                        <div id="class-card-mage" onclick="selectHeroClass('mage')" class="hero-class-card p-2.5 rounded-lg border-2 border-gray-700 bg-gray-900/70 flex items-center gap-2.5">
-                            <div class="text-2xl">🔮</div>
+                        <div id="class-card-mage" onclick="selectHeroClass('mage')" class="hero-class-card p-3.5 md:p-4 rounded-xl border-2 border-gray-700 bg-gray-900/75 flex items-center gap-3.5">
+                            <div class="text-3xl md:text-4xl">🔮</div>
                             <div>
-                                <div class="font-bold text-purple-300">耕心奧術法師 <span class="text-[10px] text-purple-200 font-normal">道具控場</span></div>
-                                <div class="text-[11px] text-gray-300">符文掉落率翻倍 • 凍結延長</div>
+                                <div class="font-bold text-purple-300 text-sm md:text-base">耕心奧術法師 <span class="text-xs text-purple-200 font-normal">道具控場</span></div>
+                                <div class="text-xs md:text-sm text-gray-200 mt-0.5">符文掉落率翻倍 • 凍結延長</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Practice Key Scope Selector -->
-                <div class="border-t border-white/10 pt-2.5 mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-cyan-300">⌨️ 鍵位練習範圍：</span>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button id="scope-pill-default" onclick="selectKeyScope('default')" class="scope-pill active px-2.5 py-1 rounded-full border border-white/20 bg-gray-900 text-[11px] font-bold text-gray-200">🌟 標準漸進</button>
-                        <button id="scope-pill-home" onclick="selectKeyScope('home')" class="scope-pill px-2.5 py-1 rounded-full border border-white/20 bg-gray-900 text-[11px] font-bold text-emerald-300">🟢 中排專練 (A~L)</button>
-                        <button id="scope-pill-top_home" onclick="selectKeyScope('top_home')" class="scope-pill px-2.5 py-1 rounded-full border border-white/20 bg-gray-900 text-[11px] font-bold text-sky-300">🔵 中+上排 (Q~L)</button>
-                        <button id="scope-pill-bottom_focus" onclick="selectKeyScope('bottom_focus')" class="scope-pill px-2.5 py-1 rounded-full border border-white/20 bg-gray-900 text-[11px] font-bold text-orange-300">🟠 下排特訓 (Z~M)</button>
-                        <button id="scope-pill-full" onclick="selectKeyScope('full')" class="scope-pill px-2.5 py-1 rounded-full border border-white/20 bg-gray-900 text-[11px] font-bold text-amber-300">🔥 全鍵位 (A~Z)</button>
+                <div class="border-t border-white/15 pt-3.5 mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                    <span class="font-bold text-cyan-300 text-sm md:text-base">⌨️ 鍵位練習範圍：</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="scope-pill-default" onclick="selectKeyScope('default')" class="scope-pill active px-3.5 py-1.5 rounded-full border border-white/25 bg-gray-900 text-xs md:text-sm font-bold text-gray-100">🌟 標準漸進</button>
+                        <button id="scope-pill-home" onclick="selectKeyScope('home')" class="scope-pill px-3.5 py-1.5 rounded-full border border-white/25 bg-gray-900 text-xs md:text-sm font-bold text-emerald-300">🟢 中排專練 (A~L)</button>
+                        <button id="scope-pill-top_home" onclick="selectKeyScope('top_home')" class="scope-pill px-3.5 py-1.5 rounded-full border border-white/25 bg-gray-900 text-xs md:text-sm font-bold text-sky-300">🔵 中+上排 (Q~L)</button>
+                        <button id="scope-pill-bottom_focus" onclick="selectKeyScope('bottom_focus')" class="scope-pill px-3.5 py-1.5 rounded-full border border-white/25 bg-gray-900 text-xs md:text-sm font-bold text-orange-300">🟠 下排特訓 (Z~M)</button>
+                        <button id="scope-pill-full" onclick="selectKeyScope('full')" class="scope-pill px-3.5 py-1.5 rounded-full border border-white/25 bg-gray-900 text-xs md:text-sm font-bold text-amber-300">🔥 全鍵位 (A~Z)</button>
                     </div>
                 </div>
 
-                <div class="flex flex-col md:flex-row gap-3 items-center text-left border-t border-white/10 pt-2.5">
-                    <div class="flex-1 text-[11px] text-gray-300 space-y-0.5">
+                <div class="flex flex-col lg:flex-row gap-4 items-center text-left border-t border-white/15 pt-3.5">
+                    <div class="flex-1 text-xs md:text-sm text-gray-200 space-y-1">
                         <p>🎁 <span class="text-yellow-300 font-bold">英語寶箱怪：</span> 擊破黃金單字寶箱可聽真人英語發音並獲得加分與回血！</p>
                         <p>⏱️ <span class="text-purple-300 font-bold">3分鐘檢定考：</span> 統一 180 秒不中斷測驗，自動依年級換算電腦課百分制成績</p>
-                        <p>⏸️ <span class="text-cyan-300 font-bold">課堂暫停：</span> 遊戲中按 <span class="font-mono text-white">Esc</span> 可防偷看暫停，不計入打字耗時</p>
+                        <p>👩‍🏫 <span class="text-teal-300 font-bold">教師專用考場：</span> 支援派卷網址鎖定班級、考前簽到、0 秒自動交卷與當次測驗表清空！</p>
                     </div>
-                    <div class="text-xs text-red-400 bg-red-950/40 p-2 rounded border border-red-500/30 w-full md:w-52 font-bold">
-                        ☠️ 請切換為英數半形輸入法，按錯鍵會受到反噬傷害！
+                    <div class="text-xs md:text-sm text-red-300 bg-red-950/50 p-3 rounded-xl border border-red-500/40 w-full lg:w-72 font-bold leading-relaxed">
+                        ☠️ 請先切換為「英數半形」輸入法，按錯鍵會受到反噬傷害！
                     </div>
                 </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-3 flex-wrap justify-center">
-                <button onclick="startGame('story')" class="rpg-btn btn-story px-5 py-3.5 text-white font-bold rounded pixel-font text-sm flex items-center justify-center gap-2 w-48 hover:scale-105 transition-transform">
+            <div class="flex flex-col sm:flex-row gap-3.5 flex-wrap justify-center w-full">
+                <button onclick="startGame('story')" class="rpg-btn btn-story px-6 py-4 text-white font-bold rounded-xl pixel-font text-sm md:text-base flex items-center justify-center gap-2 min-w-[185px] hover:scale-105 transition-transform">
                     <span>⚔️</span> 劇情戰役
                 </button>
-                <button onclick="startGame('exam')" class="rpg-btn btn-exam px-5 py-3.5 text-white font-bold rounded pixel-font text-sm flex items-center justify-center gap-2 w-48 hover:scale-105 transition-transform">
+                <button onclick="startGame('exam')" class="rpg-btn btn-exam px-6 py-4 text-white font-bold rounded-xl pixel-font text-sm md:text-base flex items-center justify-center gap-2 min-w-[185px] hover:scale-105 transition-transform">
                     <span>⏱️</span> 3分鐘檢定
                 </button>
-                <button onclick="startGame('infinite')" class="rpg-btn btn-infinite px-5 py-3.5 text-white font-bold rounded pixel-font text-sm flex items-center justify-center gap-2 w-48 hover:scale-105 transition-transform">
+                <button onclick="startGame('infinite')" class="rpg-btn btn-infinite px-6 py-4 text-white font-bold rounded-xl pixel-font text-sm md:text-base flex items-center justify-center gap-2 min-w-[185px] hover:scale-105 transition-transform">
                     <span>🔥</span> 無限挑戰
                 </button>
-                <button onclick="openLeaderboard('all')" class="rpg-btn btn-green px-5 py-3.5 text-white font-bold rounded pixel-font text-sm flex items-center justify-center gap-2 w-44 hover:scale-105 transition-transform">
+                <button onclick="openLeaderboard('all')" class="rpg-btn btn-green px-6 py-4 text-white font-bold rounded-xl pixel-font text-sm md:text-base flex items-center justify-center gap-2 min-w-[165px] hover:scale-105 transition-transform">
                     <span>🏆</span> 英雄榜
+                </button>
+                <button id="btn-start-teacher-console" onclick="openTeacherModal('setup')" class="rpg-btn btn-teacher px-6 py-4 text-white font-bold rounded-xl pixel-font text-sm md:text-base flex items-center justify-center gap-2 min-w-[185px] hover:scale-105 transition-transform">
+                    <span>👩‍🏫</span> 教師考場
                 </button>
             </div>
             
-            <p class="text-xs text-gray-500 mt-2">西寧國小電腦教室專用 • 十指盲打肌肉記憶訓練</p>
+            <p class="text-xs md:text-sm text-gray-400 mt-3">西寧國小電腦教室專用 • 十指盲打肌肉記憶訓練系統</p>
         </div>
     </div>
 
     <!-- UI Overlay: HUD -->
-    <div id="hud" class="ui-layer !justify-between !items-start pt-11 px-4 pb-4 hidden">
-        <div class="relative flex justify-between w-full max-w-5xl mx-auto items-end bg-black/40 p-3 rounded-xl backdrop-blur-md border border-white/10">
+    <div id="hud" class="ui-layer !justify-between !items-start pt-14 px-4 pb-4 hidden">
+        <div class="relative flex justify-between w-[96%] max-w-7xl mx-auto items-end bg-black/50 p-4 rounded-2xl backdrop-blur-md border border-white/15">
             <!-- HP Bar -->
-            <div class="flex flex-col gap-1 w-1/3">
+            <div class="flex flex-col gap-1.5 w-1/3">
                 <div class="flex justify-between items-center">
-                    <div class="text-red-400 pixel-font text-xs flex items-center gap-1.5">
+                    <div class="text-red-400 pixel-font text-xs md:text-sm flex items-center gap-2">
                         <span id="hp-label-text">HP</span>
-                        <span id="shield-indicator" class="hidden text-blue-400 font-bold text-[10px] bg-blue-950 px-1.5 py-0.5 rounded border border-blue-500">🛡️ 聖盾</span>
+                        <span id="shield-indicator" class="hidden text-blue-300 font-bold text-xs bg-blue-950 px-2 py-0.5 rounded border border-blue-400">🛡️ 聖盾</span>
                     </div>
-                    <div id="hp-text" class="text-white text-xs font-mono">100/100</div>
+                    <div id="hp-text" class="text-white text-sm md:text-base font-mono font-bold">100/100</div>
                 </div>
-                <div class="w-full h-5 bg-gray-900 border-2 border-gray-600 rounded relative overflow-hidden">
+                <div class="w-full h-6 bg-gray-900 border-2 border-gray-500 rounded-lg relative overflow-hidden">
                     <div id="hp-bar" class="h-full bg-gradient-to-r from-red-800 to-red-500 transition-all duration-300" style="width: 100%;"></div>
                 </div>
             </div>
             
             <!-- Stage Info & Combo -->
-            <div class="text-center absolute left-1/2 -translate-x-1/2 top-2 flex flex-col items-center">
-                <div id="stage-name" class="text-2xl font-bold text-yellow-300 tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">第一關：西寧博學樓</div>
-                <div class="flex items-center gap-2 mt-1">
-                    <div class="text-xs text-gray-300 bg-black/60 px-2.5 py-0.5 rounded border border-white/10">進度: <span id="progress-text" class="font-bold">0%</span></div>
+            <div class="text-center absolute left-1/2 -translate-x-1/2 top-2.5 flex flex-col items-center">
+                <div id="stage-name" class="text-2xl md:text-3xl font-bold text-yellow-300 tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">第一關：西寧博學樓</div>
+                <div class="flex items-center gap-2.5 mt-1">
+                    <div class="text-xs md:text-sm text-gray-200 bg-black/65 px-3 py-0.5 rounded border border-white/15">進度: <span id="progress-text" class="font-bold">0%</span></div>
                     <!-- Combo Display -->
-                    <div id="combo-badge" class="hidden text-xs pixel-font px-2.5 py-0.5 rounded font-black text-yellow-300 bg-gradient-to-r from-yellow-950 to-orange-950 border border-yellow-500 shadow-[0_0_10px_rgba(250,204,21,0.5)] animate-pulse">
+                    <div id="combo-badge" class="hidden text-xs md:text-sm pixel-font px-3 py-0.5 rounded font-black text-yellow-300 bg-gradient-to-r from-yellow-950 to-orange-950 border border-yellow-500 shadow-[0_0_10px_rgba(250,204,21,0.5)] animate-pulse">
                         0 COMBO!
                     </div>
                     <!-- Fever Display -->
-                    <div id="fever-badge" class="hidden text-xs pixel-font px-2.5 py-0.5 rounded font-black text-white bg-gradient-to-r from-red-600 via-yellow-500 to-red-600 border border-yellow-300 shadow-[0_0_15px_rgba(239,68,68,0.8)] animate-bounce">
+                    <div id="fever-badge" class="hidden text-xs md:text-sm pixel-font px-3 py-0.5 rounded font-black text-white bg-gradient-to-r from-red-600 via-yellow-500 to-red-600 border border-yellow-300 shadow-[0_0_15px_rgba(239,68,68,0.8)] animate-bounce">
                         🔥 FEVER x2!
                     </div>
                     <!-- Class & Blind Mode Badges in HUD -->
-                    <div id="class-hud-badge" class="text-[11px] font-bold px-2 py-0.5 rounded text-sky-200 bg-sky-950/80 border border-sky-500/40">
+                    <div id="class-hud-badge" class="text-xs md:text-sm font-bold px-2.5 py-0.5 rounded text-sky-200 bg-sky-950/80 border border-sky-500/40">
                         🛡️ 聖騎士
                     </div>
-                    <div id="blind-hud-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded text-amber-300 bg-amber-950/90 border border-yellow-400">
+                    <div id="blind-hud-badge" class="hidden text-xs md:text-sm font-bold px-2.5 py-0.5 rounded text-amber-300 bg-amber-950/90 border border-yellow-400">
                         🙈 盲打 x1.25
                     </div>
-                    <div id="drill-hud-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded text-pink-200 bg-pink-950/90 border border-pink-400">
+                    <div id="drill-hud-badge" class="hidden text-xs md:text-sm font-bold px-2.5 py-0.5 rounded text-pink-200 bg-pink-950/90 border border-pink-400">
                         🎯 弱點特訓
                     </div>
                     <!-- CapsLock Alert in HUD -->
-                    <div id="caps-badge" class="hidden text-[10px] pixel-font px-1.5 py-0.5 rounded font-bold text-red-300 bg-red-950 border border-red-500">
+                    <div id="caps-badge" class="hidden text-xs pixel-font px-2 py-0.5 rounded font-bold text-red-300 bg-red-950 border border-red-500">
                         CAPS ON
                     </div>
                 </div>
@@ -593,8 +617,8 @@
 
             <!-- Score -->
             <div class="text-right w-1/3">
-                <div class="text-blue-400 pixel-font text-xs">SCORE</div>
-                <div id="score-display" class="text-3xl font-bold pixel-font text-white drop-shadow-md">0</div>
+                <div class="text-blue-400 pixel-font text-xs md:text-sm">SCORE</div>
+                <div id="score-display" class="text-3xl md:text-4xl font-bold pixel-font text-white drop-shadow-md">0</div>
             </div>
         </div>
         
@@ -621,22 +645,22 @@
     </div>
 
     <!-- Mini Keyboard Guide Bar (Docked at Bottom Center) -->
-    <div id="keyboard-guide-bar" class="fixed bottom-2 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden flex-col items-center bg-black/75 px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/15 shadow-2xl transition-opacity">
-        <div class="flex flex-wrap items-center justify-center gap-2.5 mb-1 text-[9px] text-gray-300 font-mono">
+    <div id="keyboard-guide-bar" class="fixed bottom-2 left-1/2 -translate-x-1/2 z-30 pointer-events-none hidden flex-col items-center bg-black/80 px-4 py-2 rounded-2xl backdrop-blur-md border border-white/20 shadow-2xl transition-opacity">
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-1.5 text-xs text-gray-200 font-mono">
             <span class="text-sky-400 font-bold">● 上排</span>
             <span class="text-emerald-400 font-bold">● 中排</span>
             <span class="text-orange-400 font-bold">● 下排</span>
             <span class="text-yellow-400 font-bold">⚓ F/J定位</span>
-            <span id="active-finger-hint" class="px-2 py-0.5 rounded bg-yellow-500/20 border border-yellow-400/40 text-yellow-200 font-sans font-bold">🖐️ 雙手就位 F / J</span>
+            <span id="active-finger-hint" class="px-2.5 py-0.5 rounded-md bg-yellow-500/20 border border-yellow-400/50 text-yellow-200 font-sans font-bold text-xs md:text-sm">🖐️ 雙手就位 F / J</span>
         </div>
         <!-- 3 Rows Container -->
-        <div class="flex flex-col gap-1 items-center">
+        <div class="flex flex-col gap-1.5 items-center">
             <!-- Row 1: Q-P -->
-            <div id="kb-row-1" class="flex gap-1 items-center"></div>
+            <div id="kb-row-1" class="flex gap-1.5 items-center"></div>
             <!-- Row 2: A-L -->
-            <div id="kb-row-2" class="flex gap-1 items-center"></div>
+            <div id="kb-row-2" class="flex gap-1.5 items-center"></div>
             <!-- Row 3: Z-M -->
-            <div id="kb-row-3" class="flex gap-1 items-center"></div>
+            <div id="kb-row-3" class="flex gap-1.5 items-center"></div>
         </div>
     </div>
 
@@ -691,8 +715,8 @@
     </div>
 
     <!-- UI Overlay: Comprehensive Educational Report Card (Game Over / Victory) -->
-    <div id="report-card-container" class="ui-layer !justify-start bg-black/95 z-50 hidden pointer-events-auto overflow-y-auto p-3 sm:p-4 backdrop-blur-lg">
-        <div class="print-border bg-gradient-to-b from-gray-900 to-black p-5 sm:p-6 rounded-2xl border-4 border-yellow-500/60 max-w-2xl w-full text-center shadow-[0_0_50px_rgba(234,179,8,0.3)] my-auto">
+    <div id="report-card-container" class="ui-layer !justify-start bg-black/95 z-50 hidden pointer-events-auto overflow-y-auto p-3 sm:p-5 backdrop-blur-lg">
+        <div class="print-border bg-gradient-to-b from-gray-900 to-black p-6 sm:p-8 rounded-2xl border-4 border-yellow-500/60 w-[94%] max-w-4xl text-center shadow-[0_0_50px_rgba(234,179,8,0.3)] my-auto">
             
             <div class="text-xs text-yellow-500 font-bold tracking-[0.3em] uppercase mb-1">臺中市清水區西寧國小 • 電腦課鍵盤修煉證書</div>
             <h1 id="result-title" class="text-3xl md:text-4xl font-black pixel-font text-yellow-400 mb-2 drop-shadow-md">VICTORY!</h1>
@@ -836,7 +860,7 @@
 
     <!-- UI Overlay: Online Leaderboard Modal -->
     <div id="leaderboard-screen" class="ui-layer bg-black/95 z-[70] hidden pointer-events-auto overflow-y-auto p-4 backdrop-blur-lg">
-        <div class="bg-gradient-to-b from-gray-900 to-black p-6 md:p-8 rounded-2xl border-4 border-yellow-500/60 max-w-5xl w-full text-center shadow-[0_0_50px_rgba(234,179,8,0.3)] my-auto">
+        <div class="bg-gradient-to-b from-gray-900 to-black p-6 md:p-8 rounded-2xl border-4 border-yellow-500/60 w-[95%] max-w-7xl text-center shadow-[0_0_50px_rgba(234,179,8,0.3)] my-auto">
             <div class="text-xs text-yellow-500 font-bold tracking-[0.3em] uppercase mb-1">Xining Campus Guardian • Hall of Fame</div>
             <h2 class="text-3xl md:text-4xl font-black pixel-font text-yellow-400 mb-4 drop-shadow-md">🏆 西寧校園守護者英雄榜 🏆</h2>
 
@@ -879,8 +903,8 @@
 
             <div id="leaderboard-source-note" class="text-[11px] text-gray-400 mb-3"></div>
 
-            <div class="overflow-x-auto max-h-[50vh] overflow-y-auto rounded-xl border border-white/10 bg-black/60 mb-5">
-                <table class="w-full text-xs md:text-sm text-left border-collapse">
+            <div class="overflow-x-auto max-h-[58vh] overflow-y-auto rounded-xl border border-white/10 bg-black/60 mb-5">
+                <table class="w-full text-sm md:text-base text-left border-collapse">
                     <thead class="sticky top-0 bg-gray-900 text-yellow-400 border-b border-yellow-500/30 whitespace-nowrap">
                         <tr>
                             <th class="p-3 text-center">排名</th>
@@ -910,41 +934,41 @@
 
     <!-- UI Overlay: Locked Student Exam Sign-In Lobby (?exam=1) -->
     <div id="exam-lobby-screen" class="ui-layer siege-bg z-[65] hidden pointer-events-auto overflow-y-auto p-4">
-        <div class="bg-gradient-to-b from-slate-900 via-indigo-950/95 to-black p-6 md:p-8 rounded-2xl border-4 border-purple-400/70 max-w-2xl w-full text-center shadow-[0_0_55px_rgba(139,92,246,0.35)] my-auto">
-            <div class="text-xs text-purple-300 font-bold tracking-[0.3em] uppercase mb-1">Xining Elementary • Standardized Typing Exam</div>
-            <h1 id="exam-lobby-title" class="text-2xl md:text-4xl font-black text-yellow-300 mb-2 drop-shadow-md">📝 西寧國小英打正式檢定考場</h1>
-            <p class="text-xs text-gray-300 mb-4">請先核對班級、選擇座號並填寫真實姓名。時間結束時系統將<span class="text-emerald-300 font-bold">自動交卷上傳成績</span>！</p>
+        <div class="bg-gradient-to-b from-slate-900 via-indigo-950/95 to-black p-7 md:p-10 rounded-2xl border-4 border-purple-400/70 w-[92%] max-w-4xl text-center shadow-[0_0_55px_rgba(139,92,246,0.35)] my-auto">
+            <div class="text-xs md:text-sm text-purple-300 font-bold tracking-[0.3em] uppercase mb-1.5">Xining Elementary • Standardized Typing Exam</div>
+            <h1 id="exam-lobby-title" class="text-3xl md:text-5xl font-black text-yellow-300 mb-3 drop-shadow-md">📝 西寧國小英打正式檢定考場</h1>
+            <p class="text-sm md:text-base text-gray-200 mb-5">請先核對班級、選擇座號並填寫真實姓名。時間結束時系統將<span class="text-emerald-300 font-bold">自動交卷上傳成績</span>！</p>
 
             <!-- Locked Exam Rules Pills -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5 text-xs">
-                <div class="bg-black/50 p-2.5 rounded-lg border border-purple-400/30">
-                    <div class="text-[10px] text-gray-400">⏱️ 測驗時間</div>
-                    <div id="exam-rule-time" class="font-bold text-purple-200 mt-0.5">3 分鐘 (180秒)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-sm">
+                <div class="bg-black/55 p-3.5 rounded-xl border border-purple-400/35">
+                    <div class="text-xs text-gray-400">⏱️ 測驗時間</div>
+                    <div id="exam-rule-time" class="font-bold text-purple-200 mt-1 text-base">3 分鐘 (180秒)</div>
                 </div>
-                <div class="bg-black/50 p-2.5 rounded-lg border border-cyan-400/30">
-                    <div class="text-[10px] text-gray-400">⌨️ 測驗範圍</div>
-                    <div id="exam-rule-scope" class="font-bold text-cyan-200 mt-0.5">標準漸進</div>
+                <div class="bg-black/55 p-3.5 rounded-xl border border-cyan-400/35">
+                    <div class="text-xs text-gray-400">⌨️ 測驗範圍</div>
+                    <div id="exam-rule-scope" class="font-bold text-cyan-200 mt-1 text-base">標準漸進</div>
                 </div>
-                <div class="bg-black/50 p-2.5 rounded-lg border border-amber-400/30">
-                    <div class="text-[10px] text-gray-400">🙈 鍵盤引導</div>
-                    <div id="exam-rule-blind" class="font-bold text-amber-200 mt-0.5">顯示指位引導</div>
+                <div class="bg-black/55 p-3.5 rounded-xl border border-amber-400/35">
+                    <div class="text-xs text-gray-400">🙈 鍵盤引導</div>
+                    <div id="exam-rule-blind" class="font-bold text-amber-200 mt-1 text-base">顯示指位引導</div>
                 </div>
-                <div class="bg-black/50 p-2.5 rounded-lg border border-emerald-400/30">
-                    <div class="text-[10px] text-gray-400">🔁 作答次數</div>
-                    <div id="exam-rule-attempts" class="font-bold text-emerald-200 mt-0.5">不限（取最高分）</div>
+                <div class="bg-black/55 p-3.5 rounded-xl border border-emerald-400/35">
+                    <div class="text-xs text-gray-400">🔁 作答次數</div>
+                    <div id="exam-rule-attempts" class="font-bold text-emerald-200 mt-1 text-base">不限（取最高分）</div>
                 </div>
             </div>
 
             <!-- Pre-Exam Student Sign-in Form -->
-            <div class="bg-black/60 p-5 rounded-xl border border-yellow-500/40 mb-5 text-left">
-                <div class="text-xs font-bold text-yellow-300 mb-3 flex items-center justify-between">
+            <div class="bg-black/65 p-6 rounded-2xl border border-yellow-500/40 mb-6 text-left">
+                <div class="text-sm md:text-base font-bold text-yellow-300 mb-3.5 flex items-center justify-between">
                     <span>🪪 考生考前簽到（必填）</span>
-                    <span class="text-[11px] text-emerald-300 font-normal">⚖️ 考場已啟用統一計分基準</span>
+                    <span class="text-xs md:text-sm text-emerald-300 font-normal">⚖️ 考場已啟用統一計分基準</span>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">年級</label>
-                        <select id="lobby-grade-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white text-sm font-bold focus:outline-none focus:border-yellow-400 disabled:opacity-70">
+                        <label class="block text-xs md:text-sm text-gray-300 mb-1.5">年級</label>
+                        <select id="lobby-grade-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3.5 py-3 rounded-xl bg-gray-900 border border-white/25 text-white text-base font-bold focus:outline-none focus:border-yellow-400 disabled:opacity-70">
                             <option value="3">3 年級</option>
                             <option value="4">4 年級</option>
                             <option value="5" selected>5 年級</option>
@@ -954,8 +978,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] text-gray-400 mb-1">班級</label>
-                        <select id="lobby-class-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white text-sm font-bold focus:outline-none focus:border-yellow-400 disabled:opacity-70">
+                        <label class="block text-xs md:text-sm text-gray-300 mb-1.5">班級</label>
+                        <select id="lobby-class-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3.5 py-3 rounded-xl bg-gray-900 border border-white/25 text-white text-base font-bold focus:outline-none focus:border-yellow-400 disabled:opacity-70">
                             <option value="1">1 班</option>
                             <option value="2">2 班</option>
                             <option value="3">3 班</option>
@@ -967,70 +991,70 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] text-yellow-300 font-bold mb-1">座號 (01~35)</label>
-                        <select id="lobby-seat-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border-2 border-yellow-400/70 text-yellow-200 text-sm font-bold focus:outline-none focus:border-yellow-300">
+                        <label class="block text-xs md:text-sm text-yellow-300 font-bold mb-1.5">座號 (01~35)</label>
+                        <select id="lobby-seat-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3.5 py-3 rounded-xl bg-gray-900 border-2 border-yellow-400/70 text-yellow-200 text-base font-bold focus:outline-none focus:border-yellow-300">
                             <option value="">請選座號</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] text-yellow-300 font-bold mb-1">真實姓名</label>
-                        <input type="text" id="lobby-name-input" maxlength="10" placeholder="例如：王小明" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border-2 border-yellow-400/70 text-white text-sm font-bold focus:outline-none focus:border-yellow-300">
+                        <label class="block text-xs md:text-sm text-yellow-300 font-bold mb-1.5">真實姓名</label>
+                        <input type="text" id="lobby-name-input" maxlength="10" placeholder="例如：王小明" class="w-full px-3.5 py-3 rounded-xl bg-gray-900 border-2 border-yellow-400/70 text-white text-base font-bold focus:outline-none focus:border-yellow-300">
                     </div>
                 </div>
-                <div id="lobby-error-msg" class="text-xs text-amber-300 font-bold mt-3 hidden"></div>
+                <div id="lobby-error-msg" class="text-sm text-amber-300 font-bold mt-3.5 hidden"></div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
-                <button id="btn-start-managed-exam" onclick="startManagedExam()" class="rpg-btn btn-exam px-8 py-4 text-white font-bold rounded-xl pixel-font text-base flex items-center justify-center gap-2 w-full sm:w-auto hover:scale-105 transition-transform">
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <button id="btn-start-managed-exam" onclick="startManagedExam()" class="rpg-btn btn-exam px-10 py-4 text-white font-bold rounded-xl pixel-font text-base md:text-lg flex items-center justify-center gap-2.5 w-full sm:w-auto hover:scale-105 transition-transform">
                     <span>🚀</span> 簽到完成，開始正式測驗
                 </button>
-                <button id="btn-exit-exam-lobby" onclick="exitManagedExamLobby()" class="rpg-btn bg-gray-800 border-gray-950 px-5 py-4 text-gray-300 font-bold rounded-xl text-xs">
+                <button id="btn-exit-exam-lobby" onclick="exitManagedExamLobby()" class="rpg-btn bg-gray-800 border-gray-950 px-6 py-4 text-gray-300 font-bold rounded-xl text-sm">
                     返回自由練習
                 </button>
             </div>
-            <p class="text-[11px] text-gray-400 mt-4">💡 提醒：開始前請確認輸入法為「英數半形」，雙手食指輕放於 F 與 J 定位鍵上！</p>
+            <p class="text-xs md:text-sm text-gray-300 mt-4">💡 提醒：開始前請確認輸入法為「英數半形」，雙手食指輕放於 F 與 J 定位鍵上！</p>
         </div>
     </div>
 
     <!-- UI Overlay: Teacher Exam Management Console -->
-    <div id="teacher-modal" class="ui-layer !justify-start bg-black/95 z-[80] hidden pointer-events-auto overflow-y-auto p-3 sm:p-5 backdrop-blur-lg">
-        <div class="bg-gradient-to-b from-slate-900 to-black p-5 sm:p-7 rounded-2xl border-4 border-emerald-500/60 max-w-5xl w-full text-left shadow-[0_0_50px_rgba(16,185,129,0.25)] my-auto">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3 mb-4">
+    <div id="teacher-modal" class="ui-layer !justify-start bg-black/95 z-[80] hidden pointer-events-auto overflow-y-auto p-3 sm:p-6 backdrop-blur-lg">
+        <div class="bg-gradient-to-b from-slate-900 to-black p-6 sm:p-8 rounded-2xl border-4 border-emerald-500/60 w-[95%] max-w-[80rem] text-left shadow-[0_0_50px_rgba(16,185,129,0.25)] my-auto">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4 mb-5">
                 <div>
-                    <div class="text-[11px] text-emerald-400 font-bold tracking-[0.25em] uppercase">Xining Computer Lab • Teacher Assessment Console</div>
-                    <h2 class="text-2xl sm:text-3xl font-black text-white">👩‍🏫 教師考場管理與即時點名系統</h2>
+                    <div class="text-xs text-emerald-400 font-bold tracking-[0.25em] uppercase">Xining Computer Lab • Teacher Assessment Console</div>
+                    <h2 class="text-2xl sm:text-4xl font-black text-white mt-0.5">👩‍🏫 教師考場管理與即時點名系統</h2>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button id="t-tab-setup" onclick="switchTeacherTab('setup')" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-black cursor-pointer">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button id="t-tab-setup" onclick="switchTeacherTab('setup')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-black cursor-pointer">
                         🔗 1. 產生派卷連結
                     </button>
-                    <button id="t-tab-roster" onclick="switchTeacherTab('roster')" class="px-4 py-2 rounded-lg text-xs font-bold bg-gray-800 text-gray-200 border border-white/15 cursor-pointer">
+                    <button id="t-tab-roster" onclick="switchTeacherTab('roster')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-gray-800 text-gray-200 border border-white/15 cursor-pointer">
                         📋 2. 當次測驗點名＆清空
                     </button>
                     <a href="https://docs.google.com/spreadsheets/d/1gI7s2xmkA6ypv5_VqJEWqGxfmQOYiS4WXEVQTeRl4c8/edit" target="_blank" rel="noopener"
-                       class="px-3 py-2 rounded-lg text-xs font-bold bg-sky-950/80 text-sky-300 border border-sky-500/40 hover:bg-sky-900">
+                       class="px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-950/80 text-sky-300 border border-sky-500/40 hover:bg-sky-900">
                         📊 開啟雲端試算表 ↗
                     </a>
-                    <button onclick="closeTeacherModal()" class="px-3 py-2 rounded-lg text-xs font-bold bg-red-950/70 text-red-300 border border-red-500/40 hover:bg-red-900 cursor-pointer">
+                    <button onclick="closeTeacherModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-red-950/70 text-red-300 border border-red-500/40 hover:bg-red-900 cursor-pointer">
                         ✕ 關閉
                     </button>
                 </div>
             </div>
 
             <!-- Panel 1: Exam Link Generator -->
-            <div id="t-panel-setup" class="space-y-4">
-                <div class="bg-emerald-950/30 border border-emerald-500/30 p-3.5 rounded-xl text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <div id="t-panel-setup" class="space-y-5">
+                <div class="bg-emerald-950/35 border border-emerald-500/35 p-4 rounded-xl text-sm text-emerald-200 flex flex-wrap items-center justify-between gap-3">
                     <span>💡 開考前建議先清空「📝 班級成績測驗」分頁，再複製「專屬派卷網址」廣播派送給學生，當次成績就不會與上一班混在一起！</span>
-                    <button onclick="switchTeacherTab('roster'); openClearExamDialog();" class="px-3 py-1.5 rounded-lg bg-rose-900/80 border border-rose-400/60 text-rose-100 font-bold hover:bg-rose-800 whitespace-nowrap cursor-pointer">
+                    <button onclick="switchTeacherTab('roster'); openClearExamDialog();" class="px-4 py-2 rounded-lg bg-rose-900/80 border border-rose-400/60 text-rose-100 font-bold hover:bg-rose-800 whitespace-nowrap cursor-pointer">
                         🧹 先清空上一場測驗表
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
-                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
-                        <label class="block text-gray-300 font-bold mb-1.5">🏫 施測年級與班級（鎖定防填錯）</label>
-                        <div class="grid grid-cols-2 gap-2">
-                            <select id="t-grade" onchange="onTeacherSetupClassChange()" class="px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                    <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                        <label class="block text-gray-200 font-bold mb-2">🏫 施測年級與班級（鎖定防填錯）</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <select id="t-grade" onchange="onTeacherSetupClassChange()" class="px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white font-bold">
                                 <option value="3">3 年級</option>
                                 <option value="4">4 年級</option>
                                 <option value="5" selected>5 年級</option>
@@ -1038,7 +1062,7 @@
                                 <option value="1">1 年級</option>
                                 <option value="2">2 年級</option>
                             </select>
-                            <select id="t-class" onchange="onTeacherSetupClassChange()" class="px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                            <select id="t-class" onchange="onTeacherSetupClassChange()" class="px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white font-bold">
                                 <option value="1" selected>1 班</option>
                                 <option value="2">2 班</option>
                                 <option value="3">3 班</option>
@@ -1051,18 +1075,18 @@
                         </div>
                     </div>
 
-                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
-                        <label class="block text-gray-300 font-bold mb-1.5">⏱️ 測驗倒數時間</label>
-                        <select id="t-sec" onchange="updateTeacherGeneratedUrl()" class="w-full px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                    <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                        <label class="block text-gray-200 font-bold mb-2">⏱️ 測驗倒數時間</label>
+                        <select id="t-sec" onchange="updateTeacherGeneratedUrl()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white font-bold">
                             <option value="180" selected>3 分鐘 (180秒 • 標準期末檢定)</option>
                             <option value="120">2 分鐘 (120秒 • 隨堂小考)</option>
                             <option value="60">1 分鐘 (60秒 • 課前暖身速測)</option>
                         </select>
                     </div>
 
-                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
-                        <label class="block text-gray-300 font-bold mb-1.5">⌨️ 考題鍵位範圍</label>
-                        <select id="t-scope" onchange="updateTeacherGeneratedUrl()" class="w-full px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                    <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                        <label class="block text-gray-200 font-bold mb-2">⌨️ 考題鍵位範圍</label>
+                        <select id="t-scope" onchange="updateTeacherGeneratedUrl()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white font-bold">
                             <option value="default" selected>🌟 標準三階段漸進 (中→上→全)</option>
                             <option value="home">🟢 中排基準鍵專考 (A~L)</option>
                             <option value="top_home">🔵 中排 + 上排專考 (Q~L)</option>
@@ -1071,17 +1095,17 @@
                         </select>
                     </div>
 
-                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
-                        <label class="block text-gray-300 font-bold mb-1.5">🙈 底部鍵盤提示規定</label>
-                        <select id="t-blind" onchange="updateTeacherGeneratedUrl()" class="w-full px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                    <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                        <label class="block text-gray-200 font-bold mb-2">🙈 底部鍵盤提示規定</label>
+                        <select id="t-blind" onchange="updateTeacherGeneratedUrl()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white font-bold">
                             <option value="0" selected>顯示十指分工引導列（一般測驗）</option>
                             <option value="1">🙈 強制盲打（隱藏底部鍵盤引導）</option>
                         </select>
                     </div>
 
-                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
-                        <label class="block text-gray-300 font-bold mb-1.5">🔁 每位學生可考次數</label>
-                        <select id="t-max" onchange="updateTeacherGeneratedUrl()" class="w-full px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                    <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                        <label class="block text-gray-200 font-bold mb-2">🔁 每位學生可考次數</label>
+                        <select id="t-max" onchange="updateTeacherGeneratedUrl()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white font-bold">
                             <option value="0">不限重考（系統自動取最高分）</option>
                             <option value="2" selected>限考 2 次（取較高分 • 推薦）</option>
                             <option value="1">限考 1 次（正式期考一試定勝負）</option>
@@ -1089,35 +1113,35 @@
                         </select>
                     </div>
 
-                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
-                        <label class="block text-gray-300 font-bold mb-1.5">⏸️ 中途暫停權限</label>
-                        <select id="t-nopause" onchange="updateTeacherGeneratedUrl()" class="w-full px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                    <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+                        <label class="block text-gray-200 font-bold mb-2">⏸️ 中途暫停權限</label>
+                        <select id="t-nopause" onchange="updateTeacherGeneratedUrl()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white font-bold">
                             <option value="1" selected>🔒 禁止中途按 Esc 暫停（正式考預設）</option>
                             <option value="0">允許按 Esc 防偷看暫停</option>
                         </select>
                     </div>
                 </div>
 
-                <div class="bg-black/70 p-4 rounded-xl border-2 border-yellow-500/40">
-                    <div class="text-xs font-bold text-yellow-300 mb-2">🔗 學生考場專屬派送網址（可直接貼至教室廣播系統「派送網址」或 Google Classroom）：</div>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input id="t-generated-url" type="text" readonly class="flex-1 px-3 py-2.5 rounded-lg bg-gray-900 border border-white/20 text-cyan-300 font-mono text-xs focus:outline-none">
-                        <button onclick="copyTeacherExamUrl()" class="rpg-btn btn-green px-5 py-2.5 text-white font-bold rounded-lg text-xs whitespace-nowrap">
+                <div class="bg-black/75 p-5 rounded-xl border-2 border-yellow-500/45">
+                    <div class="text-sm font-bold text-yellow-300 mb-2.5">🔗 學生考場專屬派送網址（可直接貼至教室廣播系統「派送網址」或 Google Classroom）：</div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input id="t-generated-url" type="text" readonly class="flex-1 px-4 py-3 rounded-xl bg-gray-900 border border-white/25 text-cyan-300 font-mono text-sm focus:outline-none">
+                        <button onclick="copyTeacherExamUrl()" class="rpg-btn btn-green px-6 py-3 text-white font-bold rounded-xl text-sm whitespace-nowrap">
                             📋 複製派卷網址
                         </button>
-                        <button onclick="previewManagedExamFromSetup()" class="rpg-btn btn-exam px-5 py-2.5 text-white font-bold rounded-lg text-xs whitespace-nowrap">
+                        <button onclick="previewManagedExamFromSetup()" class="rpg-btn btn-exam px-6 py-3 text-white font-bold rounded-xl text-sm whitespace-nowrap">
                             🚀 預覽學生考場
                         </button>
                     </div>
-                    <div id="t-copy-status" class="text-xs text-emerald-400 font-bold mt-2 hidden"></div>
+                    <div id="t-copy-status" class="text-sm text-emerald-400 font-bold mt-2.5 hidden"></div>
                 </div>
             </div>
 
             <!-- Panel 2: 1-35 Seat Live Submission Roster & Aligned CSV Export -->
-            <div id="t-panel-roster" class="hidden space-y-3.5">
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-white/5 p-3 rounded-xl border border-white/10 text-xs">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="r-grade" onchange="onRosterClassChange()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-yellow-500/40 text-yellow-300 font-bold">
+            <div id="t-panel-roster" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 bg-white/5 p-3.5 rounded-xl border border-white/10 text-sm">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <select id="r-grade" onchange="onRosterClassChange()" class="px-3 py-2 rounded-lg bg-gray-900 border border-yellow-500/40 text-yellow-300 font-bold">
                             <option value="3">3 年級</option>
                             <option value="4">4 年級</option>
                             <option value="5" selected>5 年級</option>
@@ -1125,7 +1149,7 @@
                             <option value="1">1 年級</option>
                             <option value="2">2 年級</option>
                         </select>
-                        <select id="r-class" onchange="onRosterClassChange()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-yellow-500/40 text-yellow-300 font-bold">
+                        <select id="r-class" onchange="onRosterClassChange()" class="px-3 py-2 rounded-lg bg-gray-900 border border-yellow-500/40 text-yellow-300 font-bold">
                             <option value="1" selected>1 班</option>
                             <option value="2">2 班</option>
                             <option value="3">3 班</option>
@@ -1135,80 +1159,80 @@
                             <option value="7">7 班</option>
                             <option value="8">8 班</option>
                         </select>
-                        <select id="r-today" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-emerald-400/50 text-emerald-200 font-bold">
+                        <select id="r-today" onchange="loadClassRoster()" class="px-3 py-2 rounded-lg bg-gray-900 border border-emerald-400/50 text-emerald-200 font-bold">
                             <option value="session" selected>📝 當次班級測驗表 (獨立計分)</option>
                             <option value="1">📅 今日全部紀錄 (英雄榜)</option>
                             <option value="0">📚 學期歷史最佳 (英雄榜)</option>
                         </select>
-                        <select id="r-mode" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-white/20 text-purple-200 font-bold">
+                        <select id="r-mode" onchange="loadClassRoster()" class="px-3 py-2 rounded-lg bg-gray-900 border border-white/20 text-purple-200 font-bold">
                             <option value="all" selected>🌟 全部測驗模式</option>
                             <option value="exam">⏱️ 僅檢定考</option>
                         </select>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="loadClassRoster()" class="px-3 py-1.5 rounded-lg bg-gray-800 border border-cyan-400/40 text-cyan-300 font-bold hover:bg-gray-700 cursor-pointer">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="loadClassRoster()" class="px-3.5 py-2 rounded-lg bg-gray-800 border border-cyan-400/40 text-cyan-300 font-bold hover:bg-gray-700 cursor-pointer">
                             🔄 立即同步
                         </button>
-                        <button id="r-auto-btn" onclick="toggleRosterAutoRefresh()" class="px-3 py-1.5 rounded-lg bg-gray-800 border border-emerald-400/40 text-emerald-300 font-bold hover:bg-gray-700 cursor-pointer">
+                        <button id="r-auto-btn" onclick="toggleRosterAutoRefresh()" class="px-3.5 py-2 rounded-lg bg-gray-800 border border-emerald-400/40 text-emerald-300 font-bold hover:bg-gray-700 cursor-pointer">
                             📺 自動監考 (10s)
                         </button>
-                        <button id="btn-open-clear-exam" onclick="openClearExamDialog()" class="px-3 py-1.5 rounded-lg bg-rose-950/90 border border-rose-500/60 text-rose-200 font-bold hover:bg-rose-900 cursor-pointer">
+                        <button id="btn-open-clear-exam" onclick="openClearExamDialog()" class="px-3.5 py-2 rounded-lg bg-rose-950/90 border border-rose-500/60 text-rose-200 font-bold hover:bg-rose-900 cursor-pointer">
                             🧹 清空當次測驗表
                         </button>
                     </div>
                 </div>
 
                 <!-- Cross-Class Residual Data Alert -->
-                <div id="r-other-class-warning" class="hidden px-4 py-2.5 rounded-xl bg-amber-950/70 border border-amber-400/60 text-amber-200 text-xs font-bold flex flex-wrap items-center justify-between gap-2"></div>
+                <div id="r-other-class-warning" class="hidden px-4 py-3 rounded-xl bg-amber-950/70 border border-amber-400/60 text-amber-200 text-sm font-bold flex flex-wrap items-center justify-between gap-2"></div>
 
                 <!-- Inline Clear Current Exam Sheet Confirmation Box -->
-                <div id="clear-exam-dialog" class="hidden p-4 rounded-xl bg-rose-950/40 border-2 border-rose-500/60 space-y-3 text-xs">
-                    <div class="font-bold text-rose-200 text-sm">🧹 清空雲端「📝 班級成績測驗」分頁（準備新測驗）</div>
-                    <p class="text-gray-300 leading-relaxed">
+                <div id="clear-exam-dialog" class="hidden p-5 rounded-xl bg-rose-950/45 border-2 border-rose-500/60 space-y-3.5 text-sm">
+                    <div class="font-bold text-rose-200 text-base">🧹 清空雲端「📝 班級成績測驗」分頁（準備新測驗）</div>
+                    <p class="text-gray-200 leading-relaxed">
                         此操作只會重置試算表中的<strong>「📝 班級成績測驗」</strong>分頁以便記錄本堂課成績，歷史<strong>「英雄榜」與「📊 班級成績彙整」完全不會被刪除</strong>。
                     </p>
-                    <div class="space-y-1.5 text-gray-200">
-                        <label class="flex items-center gap-2 cursor-pointer">
+                    <div class="space-y-2 text-gray-200">
+                        <label class="flex items-center gap-2.5 cursor-pointer">
                             <input id="clear-opt-prefill" type="checkbox" checked class="accent-emerald-400 w-4 h-4">
                             <span>同步在試算表預先建立本班（<span id="clear-target-class-label" class="text-yellow-300 font-bold">5年1班</span>）<strong>01～35 號對齊空白列</strong>（缺考不跳號，方便整欄複製）</span>
                         </label>
-                        <label class="flex items-center gap-2 cursor-pointer">
+                        <label class="flex items-center gap-2.5 cursor-pointer">
                             <input id="clear-opt-archive" type="checkbox" class="accent-amber-400 w-4 h-4">
                             <span>清空前先將上一場測驗另存為「測驗備份_日期時間」新分頁</span>
                         </label>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1">
                         <input id="clear-teacher-pin" type="password" placeholder="請輸入教師通行碼"
-                               class="px-3 py-2 rounded-lg bg-gray-900 border border-rose-400/60 text-white text-xs font-mono w-56 focus:outline-none focus:border-yellow-400">
-                        <button id="btn-confirm-clear-exam" onclick="confirmClearExamSheet()" class="rpg-btn bg-rose-600 border-rose-900 px-4 py-2 text-white font-bold rounded-lg text-xs">
+                               class="px-3.5 py-2.5 rounded-lg bg-gray-900 border border-rose-400/60 text-white text-sm font-mono w-60 focus:outline-none focus:border-yellow-400">
+                        <button id="btn-confirm-clear-exam" onclick="confirmClearExamSheet()" class="rpg-btn bg-rose-600 border-rose-900 px-5 py-2.5 text-white font-bold rounded-lg text-sm">
                             ✅ 確認清空並開新場次
                         </button>
-                        <button onclick="closeClearExamDialog()" class="px-4 py-2 rounded-lg bg-gray-800 border border-white/15 text-gray-300 font-bold text-xs cursor-pointer">
+                        <button onclick="closeClearExamDialog()" class="px-4 py-2.5 rounded-lg bg-gray-800 border border-white/15 text-gray-300 font-bold text-sm cursor-pointer">
                             取消
                         </button>
-                        <span id="clear-exam-status" class="text-xs font-bold text-amber-300"></span>
+                        <span id="clear-exam-status" class="text-sm font-bold text-amber-300"></span>
                     </div>
                 </div>
 
                 <!-- Summary Stats Bar -->
-                <div id="r-summary-bar" class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs">
+                <div id="r-summary-bar" class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl bg-black/60 border border-white/10 text-sm">
                     <span class="text-gray-300">正在讀取本班交卷狀態...</span>
                 </div>
 
                 <!-- 01 ~ 35 Seat Grid -->
-                <div id="roster-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2 max-h-[44vh] overflow-y-auto p-1"></div>
+                <div id="roster-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2.5 max-h-[52vh] overflow-y-auto p-1"></div>
 
                 <!-- Export Aligned 1-35 CSV / Excel Column -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="exportClassRosterCSV()" class="rpg-btn btn-green px-4 py-2.5 text-white font-bold rounded-lg text-xs flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="exportClassRosterCSV()" class="rpg-btn btn-green px-5 py-3 text-white font-bold rounded-xl text-sm flex items-center gap-2">
                             <span>📥</span> 匯出 01~35 號對齊 CSV (Excel)
                         </button>
-                        <button onclick="copyClassScoresColumn()" class="rpg-btn btn-infinite px-4 py-2.5 text-white font-bold rounded-lg text-xs flex items-center gap-1.5">
+                        <button onclick="copyClassScoresColumn()" class="rpg-btn btn-infinite px-5 py-3 text-white font-bold rounded-xl text-sm flex items-center gap-2">
                             <span>📋</span> 複製 01~35 號純分數欄 (直貼成績單)
                         </button>
                     </div>
-                    <div id="r-export-status" class="text-xs text-emerald-400 font-bold"></div>
+                    <div id="r-export-status" class="text-sm text-emerald-400 font-bold"></div>
                 </div>
             </div>
         </div>
@@ -1216,7 +1240,7 @@
 
     <script>
         // --- Version & Configuration ---
-        const GAME_VERSION = "V4.1 PRO";
+        const GAME_VERSION = "V4.2 PRO";
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmHfUWmFdiZK1GO5M48KC9vbuaj6khsIQNwzY6Ny0XIZcOUyr68vkUPHTv4nq2oE2S/exec';
         const LOCAL_RANK_KEY = 'xining_guardian_ranks';
         const LOCAL_SESSION_KEY = 'xining_guardian_current_exam_session';
@@ -2089,7 +2113,7 @@
 
         function getHeroAnchorY() {
             if (!canvas) return 500;
-            return gameState.blindMode ? (canvas.height - 68) : (canvas.height - 148);
+            return gameState.blindMode ? (canvas.height - 68) : (canvas.height - 176);
         }
 
         // --- Init Window ---
@@ -3732,9 +3756,9 @@
                 ctx.restore();
             }
 
-            // Enemies (Color-coded by Row + Anchor Key Bump)
+            // Enemies (Color-coded by Row + Anchor Key Bump, enlarged for classroom displays)
             gameState.enemies.forEach(e => {
-                const boxSize = 54;
+                const boxSize = 62;
                 const bx = e.x - boxSize / 2;
                 const by = e.y - boxSize / 2;
                 const isAnchor = !maskLetters && isAnchorKey(e.char);
@@ -3745,11 +3769,11 @@
                 
                 ctx.fillStyle = e.isDying ? '#475569' : (gameState.frostTimer > 0 ? '#0c4a6e' : '#1e293b');
                 ctx.beginPath();
-                ctx.roundRect(bx, by, boxSize, boxSize, 10);
+                ctx.roundRect(bx, by, boxSize, boxSize, 12);
                 ctx.fill();
                 
                 // Border with row color or anchor gold
-                ctx.lineWidth = isAnchor ? 3.5 : (e.rune ? 3 : 2.5);
+                ctx.lineWidth = isAnchor ? 4 : (e.rune ? 3.5 : 2.5);
                 ctx.strokeStyle = isAnchor ? '#facc15' : (e.rune ? '#facc15' : (gameState.frostTimer > 0 ? '#38bdf8' : rowColor));
                 ctx.stroke();
                 ctx.shadowBlur = 0;
@@ -3757,21 +3781,21 @@
                 // Tactile Bump for F and J
                 if (isAnchor) {
                     ctx.fillStyle = '#facc15';
-                    ctx.fillRect(e.x - 12, e.y + 19, 24, 4); // Distinct bump line!
+                    ctx.fillRect(e.x - 13, e.y + 22, 26, 4); // Distinct bump line!
                     // Mini Anchor Badge
-                    ctx.font = "8px 'Press Start 2P'";
+                    ctx.font = "9px 'Press Start 2P'";
                     ctx.fillStyle = '#facc15';
-                    ctx.fillText("⚓", e.x, e.y - 20);
+                    ctx.fillText("⚓", e.x, e.y - 22);
                 }
 
-                drawMonsterPixelIcon(ctx, e.x, e.y - 14, e.monsterType, e.rune, isAnchor);
+                drawMonsterPixelIcon(ctx, e.x, e.y - 16, e.monsterType, e.rune, isAnchor);
 
                 // Letter colored by Row Color (masked as '?' when paused)
-                ctx.font = "bold 24px 'Press Start 2P'";
+                ctx.font = "bold 26px 'Press Start 2P'";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 ctx.fillStyle = isAnchor ? '#fef08a' : (e.rune ? '#facc15' : rowColor);
-                ctx.fillText(maskLetters ? '?' : e.char, e.x, e.y + 7);
+                ctx.fillText(maskLetters ? '?' : e.char, e.x, e.y + 8);
             });
 
             // Projectiles
@@ -4054,8 +4078,8 @@
                     const kSpan = document.createElement('span');
                     kSpan.textContent = k;
                     const subSpan = document.createElement('span');
-                    subSpan.style.fontSize = '6px';
-                    subSpan.style.marginTop = '1px';
+                    subSpan.style.fontSize = '7.5px';
+                    subSpan.style.marginTop = '2px';
                     subSpan.textContent = acc === null ? '-' : `${acc}%`;
                     el.append(kSpan, subSpan);
 
@@ -5005,11 +5029,11 @@
             document.getElementById('t-panel-roster').classList.toggle('hidden', !isRoster);
 
             document.getElementById('t-tab-setup').className = !isRoster
-                ? 'px-4 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-black cursor-pointer'
-                : 'px-4 py-2 rounded-lg text-xs font-bold bg-gray-800 text-gray-200 border border-white/15 cursor-pointer';
+                ? 'px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-black cursor-pointer'
+                : 'px-5 py-2.5 rounded-xl text-sm font-bold bg-gray-800 text-gray-200 border border-white/15 cursor-pointer';
             document.getElementById('t-tab-roster').className = isRoster
-                ? 'px-4 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-black cursor-pointer'
-                : 'px-4 py-2 rounded-lg text-xs font-bold bg-gray-800 text-gray-200 border border-white/15 cursor-pointer';
+                ? 'px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-black cursor-pointer'
+                : 'px-5 py-2.5 rounded-xl text-sm font-bold bg-gray-800 text-gray-200 border border-white/15 cursor-pointer';
 
             if (isRoster) {
                 loadClassRoster();
@@ -5346,33 +5370,33 @@
                     submittedCount++;
                     sumWpm += Number(rec.wpm) || 0;
                     sumSug += Number(rec.suggestedScore) || 0;
-                    card.className = 'roster-seat-card submitted p-2 rounded-lg border-2 border-emerald-400/70 bg-emerald-950/50 text-left shadow-[0_0_12px_rgba(16,185,129,0.2)]';
+                    card.className = 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-emerald-400/70 bg-emerald-950/55 text-left shadow-[0_0_12px_rgba(16,185,129,0.2)]';
                     const topRow = document.createElement('div');
-                    topRow.className = 'flex items-center justify-between text-[11px] font-bold';
+                    topRow.className = 'flex items-center justify-between text-xs sm:text-sm font-bold';
                     const sBadge = document.createElement('span');
                     sBadge.className = 'text-emerald-300 font-mono';
                     sBadge.textContent = `🟢 ${pad}號`;
                     const scBadge = document.createElement('span');
-                    scBadge.className = 'px-1.5 py-0.5 rounded bg-emerald-500 text-black font-black text-[10px]';
+                    scBadge.className = 'px-2 py-0.5 rounded bg-emerald-500 text-black font-black text-xs';
                     scBadge.textContent = `${rec.suggestedScore}分`;
                     topRow.append(sBadge, scBadge);
 
                     const nameRow = document.createElement('div');
-                    nameRow.className = 'text-xs font-bold text-white truncate mt-1';
+                    nameRow.className = 'text-sm sm:text-base font-bold text-white truncate mt-1';
                     nameRow.textContent = rec.name || '已交卷';
 
                     const metaRow = document.createElement('div');
-                    metaRow.className = 'text-[10px] text-emerald-200/90 font-mono mt-0.5';
+                    metaRow.className = 'text-[11px] sm:text-xs text-emerald-200/90 font-mono mt-0.5';
                     metaRow.textContent = `${rec.wpm}WPM • ${rec.accuracy}%${rec.attempts > 1 ? ' (' + rec.attempts + '次)' : ''}`;
 
                     card.append(topRow, nameRow, metaRow);
                 } else {
-                    card.className = 'roster-seat-card pending p-2 rounded-lg border border-dashed border-gray-700 bg-gray-900/40 text-left opacity-70';
+                    card.className = 'roster-seat-card pending p-2.5 sm:p-3 rounded-xl border border-dashed border-gray-700 bg-gray-900/45 text-left opacity-75';
                     const topRow = document.createElement('div');
-                    topRow.className = 'text-[11px] font-mono text-gray-400 font-bold';
+                    topRow.className = 'text-xs sm:text-sm font-mono text-gray-400 font-bold';
                     topRow.textContent = `⚪ ${pad}號`;
                     const stRow = document.createElement('div');
-                    stRow.className = 'text-[11px] text-gray-500 mt-1';
+                    stRow.className = 'text-xs text-gray-500 mt-1';
                     stRow.textContent = '尚未交卷';
                     card.append(topRow, stRow);
                 }
