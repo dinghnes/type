@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>西寧校園守護者 - 勇者攻城篇 V3.5 PRO (標準檢定・熱力診斷・英語發音版)</title>
+    <title>西寧校園守護者 - 勇者攻城篇 V4.0 PRO (教師考場・自動交卷・熱力診斷版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@500;700;900&display=swap');
@@ -406,8 +406,11 @@
     <!-- Canvas Layer -->
     <canvas id="game-canvas"></canvas>
 
-    <!-- Top Right Controls (Pause, Sound, Fullscreen) -->
+    <!-- Top Right Controls (Teacher Console, Pause, Sound, Fullscreen) -->
     <div class="fixed top-3 right-3 z-50 flex items-center gap-2">
+        <button id="btn-teacher-console" onclick="openTeacherModal('setup')" class="top-btn flex items-center gap-1 border-emerald-500/40 text-emerald-300">
+            <span>👩‍🏫</span> <span>教師考場</span>
+        </button>
         <button id="btn-pause" onclick="togglePause()" class="top-btn hidden items-center gap-1 border-yellow-500/40 text-yellow-300">
             <span>⏸️</span> <span>暫停 (Esc)</span>
         </button>
@@ -423,7 +426,7 @@
         <div id="fire-container" class="absolute w-full h-full pointer-events-none"></div>
 
         <div class="relative z-10 text-center flex flex-col items-center max-w-4xl px-4 my-auto">
-            <div class="mb-1 text-yellow-500 font-bold tracking-[0.4em] text-xs uppercase pixel-font">Xining Typing RPG • V3.5 PRO</div>
+            <div class="mb-1 text-yellow-500 font-bold tracking-[0.4em] text-xs uppercase pixel-font">Xining Typing RPG • V4.0 PRO</div>
             <h1 class="text-4xl md:text-6xl mb-3 pixel-font hero-title leading-tight">
                 西寧校園守護者
             </h1>
@@ -868,6 +871,9 @@
                 <button id="lb-live-btn" onclick="toggleLeaderboardLive()" class="px-3 py-1.5 rounded-full text-xs font-bold border border-white/20 bg-gray-800 text-emerald-300 hover:border-emerald-400 cursor-pointer">
                     📺 課堂實況輪播
                 </button>
+                <button id="lb-roster-shortcut" onclick="closeLeaderboard(); openTeacherModal('roster');" class="px-3 py-1.5 rounded-full text-xs font-bold border border-purple-400/50 bg-purple-950/70 text-purple-200 hover:border-purple-300 cursor-pointer">
+                    📋 1~35號點名板
+                </button>
             </div>
             <div id="lb-live-banner" class="hidden mb-3 py-2 px-4 rounded-lg bg-gradient-to-r from-yellow-600/30 via-amber-500/30 to-yellow-600/30 border border-yellow-400 text-yellow-200 font-bold text-sm animate-pulse"></div>
 
@@ -902,13 +908,276 @@
         </div>
     </div>
 
+    <!-- UI Overlay: Locked Student Exam Sign-In Lobby (?exam=1) -->
+    <div id="exam-lobby-screen" class="ui-layer siege-bg z-[65] hidden pointer-events-auto overflow-y-auto p-4">
+        <div class="bg-gradient-to-b from-slate-900 via-indigo-950/95 to-black p-6 md:p-8 rounded-2xl border-4 border-purple-400/70 max-w-2xl w-full text-center shadow-[0_0_55px_rgba(139,92,246,0.35)] my-auto">
+            <div class="text-xs text-purple-300 font-bold tracking-[0.3em] uppercase mb-1">Xining Elementary • Standardized Typing Exam</div>
+            <h1 id="exam-lobby-title" class="text-2xl md:text-4xl font-black text-yellow-300 mb-2 drop-shadow-md">📝 西寧國小英打正式檢定考場</h1>
+            <p class="text-xs text-gray-300 mb-4">請先核對班級、選擇座號並填寫真實姓名。時間結束時系統將<span class="text-emerald-300 font-bold">自動交卷上傳成績</span>！</p>
+
+            <!-- Locked Exam Rules Pills -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5 text-xs">
+                <div class="bg-black/50 p-2.5 rounded-lg border border-purple-400/30">
+                    <div class="text-[10px] text-gray-400">⏱️ 測驗時間</div>
+                    <div id="exam-rule-time" class="font-bold text-purple-200 mt-0.5">3 分鐘 (180秒)</div>
+                </div>
+                <div class="bg-black/50 p-2.5 rounded-lg border border-cyan-400/30">
+                    <div class="text-[10px] text-gray-400">⌨️ 測驗範圍</div>
+                    <div id="exam-rule-scope" class="font-bold text-cyan-200 mt-0.5">標準漸進</div>
+                </div>
+                <div class="bg-black/50 p-2.5 rounded-lg border border-amber-400/30">
+                    <div class="text-[10px] text-gray-400">🙈 鍵盤引導</div>
+                    <div id="exam-rule-blind" class="font-bold text-amber-200 mt-0.5">顯示指位引導</div>
+                </div>
+                <div class="bg-black/50 p-2.5 rounded-lg border border-emerald-400/30">
+                    <div class="text-[10px] text-gray-400">🔁 作答次數</div>
+                    <div id="exam-rule-attempts" class="font-bold text-emerald-200 mt-0.5">不限（取最高分）</div>
+                </div>
+            </div>
+
+            <!-- Pre-Exam Student Sign-in Form -->
+            <div class="bg-black/60 p-5 rounded-xl border border-yellow-500/40 mb-5 text-left">
+                <div class="text-xs font-bold text-yellow-300 mb-3 flex items-center justify-between">
+                    <span>🪪 考生考前簽到（必填）</span>
+                    <span class="text-[11px] text-emerald-300 font-normal">⚖️ 考場已啟用統一計分基準</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">年級</label>
+                        <select id="lobby-grade-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white text-sm font-bold focus:outline-none focus:border-yellow-400 disabled:opacity-70">
+                            <option value="3">3 年級</option>
+                            <option value="4">4 年級</option>
+                            <option value="5" selected>5 年級</option>
+                            <option value="6">6 年級</option>
+                            <option value="1">1 年級</option>
+                            <option value="2">2 年級</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-gray-400 mb-1">班級</label>
+                        <select id="lobby-class-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white text-sm font-bold focus:outline-none focus:border-yellow-400 disabled:opacity-70">
+                            <option value="1">1 班</option>
+                            <option value="2">2 班</option>
+                            <option value="3">3 班</option>
+                            <option value="4">4 班</option>
+                            <option value="5">5 班</option>
+                            <option value="6">6 班</option>
+                            <option value="7">7 班</option>
+                            <option value="8">8 班</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-yellow-300 font-bold mb-1">座號 (01~35)</label>
+                        <select id="lobby-seat-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border-2 border-yellow-400/70 text-yellow-200 text-sm font-bold focus:outline-none focus:border-yellow-300">
+                            <option value="">請選座號</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-yellow-300 font-bold mb-1">真實姓名</label>
+                        <input type="text" id="lobby-name-input" maxlength="10" placeholder="例如：王小明" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border-2 border-yellow-400/70 text-white text-sm font-bold focus:outline-none focus:border-yellow-300">
+                    </div>
+                </div>
+                <div id="lobby-error-msg" class="text-xs text-amber-300 font-bold mt-3 hidden"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                <button id="btn-start-managed-exam" onclick="startManagedExam()" class="rpg-btn btn-exam px-8 py-4 text-white font-bold rounded-xl pixel-font text-base flex items-center justify-center gap-2 w-full sm:w-auto hover:scale-105 transition-transform">
+                    <span>🚀</span> 簽到完成，開始正式測驗
+                </button>
+                <button id="btn-exit-exam-lobby" onclick="exitManagedExamLobby()" class="rpg-btn bg-gray-800 border-gray-950 px-5 py-4 text-gray-300 font-bold rounded-xl text-xs">
+                    返回自由練習
+                </button>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-4">💡 提醒：開始前請確認輸入法為「英數半形」，雙手食指輕放於 F 與 J 定位鍵上！</p>
+        </div>
+    </div>
+
+    <!-- UI Overlay: Teacher Exam Management Console -->
+    <div id="teacher-modal" class="ui-layer !justify-start bg-black/95 z-[80] hidden pointer-events-auto overflow-y-auto p-3 sm:p-5 backdrop-blur-lg">
+        <div class="bg-gradient-to-b from-slate-900 to-black p-5 sm:p-7 rounded-2xl border-4 border-emerald-500/60 max-w-5xl w-full text-left shadow-[0_0_50px_rgba(16,185,129,0.25)] my-auto">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3 mb-4">
+                <div>
+                    <div class="text-[11px] text-emerald-400 font-bold tracking-[0.25em] uppercase">Xining Computer Lab • Teacher Assessment Console</div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white">👩‍🏫 教師考場管理與即時點名系統</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="t-tab-setup" onclick="switchTeacherTab('setup')" class="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-black cursor-pointer">
+                        🔗 1. 產生派卷連結
+                    </button>
+                    <button id="t-tab-roster" onclick="switchTeacherTab('roster')" class="px-4 py-2 rounded-lg text-xs font-bold bg-gray-800 text-gray-200 border border-white/15 cursor-pointer">
+                        📋 2. 班級點名＆匯出成績
+                    </button>
+                    <button onclick="closeTeacherModal()" class="px-3 py-2 rounded-lg text-xs font-bold bg-red-950/70 text-red-300 border border-red-500/40 hover:bg-red-900 cursor-pointer">
+                        ✕ 關閉
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel 1: Exam Link Generator -->
+            <div id="t-panel-setup" class="space-y-4">
+                <div class="bg-emerald-950/30 border border-emerald-500/30 p-3.5 rounded-xl text-xs text-emerald-200">
+                    💡 老師設定好下方考場條件後，複製「專屬派卷網址」透過電腦教室廣播系統派送給學生，學生電腦會<strong>自動鎖定班級與考卷設定、強制考前簽到、並在時間結束 0 秒自動交卷</strong>！
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
+                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
+                        <label class="block text-gray-300 font-bold mb-1.5">🏫 施測年級與班級（鎖定防填錯）</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="t-grade" onchange="updateTeacherGeneratedUrl()" class="px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                                <option value="3">3 年級</option>
+                                <option value="4">4 年級</option>
+                                <option value="5" selected>5 年級</option>
+                                <option value="6">6 年級</option>
+                                <option value="1">1 年級</option>
+                                <option value="2">2 年級</option>
+                            </select>
+                            <select id="t-class" onchange="updateTeacherGeneratedUrl()" class="px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                                <option value="1" selected>1 班</option>
+                                <option value="2">2 班</option>
+                                <option value="3">3 班</option>
+                                <option value="4">4 班</option>
+                                <option value="5">5 班</option>
+                                <option value="6">6 班</option>
+                                <option value="7">7 班</option>
+                                <option value="8">8 班</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
+                        <label class="block text-gray-300 font-bold mb-1.5">⏱️ 測驗倒數時間</label>
+                        <select id="t-sec" onchange="updateTeacherGeneratedUrl()" class="w-full px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                            <option value="180" selected>3 分鐘 (180秒 • 標準期末檢定)</option>
+                            <option value="120">2 分鐘 (120秒 • 隨堂小考)</option>
+                            <option value="60">1 分鐘 (60秒 • 課前暖身速測)</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
+                        <label class="block text-gray-300 font-bold mb-1.5">⌨️ 考題鍵位範圍</label>
+                        <select id="t-scope" onchange="updateTeacherGeneratedUrl()" class="w-full px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                            <option value="default" selected>🌟 標準三階段漸進 (中→上→全)</option>
+                            <option value="home">🟢 中排基準鍵專考 (A~L)</option>
+                            <option value="top_home">🔵 中排 + 上排專考 (Q~L)</option>
+                            <option value="bottom_focus">🟠 下排強化測驗 (Z~M + 基準)</option>
+                            <option value="full">🔥 全鍵位隨機測驗 (A~Z)</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
+                        <label class="block text-gray-300 font-bold mb-1.5">🙈 底部鍵盤提示規定</label>
+                        <select id="t-blind" onchange="updateTeacherGeneratedUrl()" class="w-full px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                            <option value="0" selected>顯示十指分工引導列（一般測驗）</option>
+                            <option value="1">🙈 強制盲打（隱藏底部鍵盤引導）</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
+                        <label class="block text-gray-300 font-bold mb-1.5">🔁 每位學生可考次數</label>
+                        <select id="t-max" onchange="updateTeacherGeneratedUrl()" class="w-full px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                            <option value="0">不限重考（系統自動取最高分）</option>
+                            <option value="2" selected>限考 2 次（取較高分 • 推薦）</option>
+                            <option value="1">限考 1 次（正式期考一試定勝負）</option>
+                            <option value="3">限考 3 次（取最高分）</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
+                        <label class="block text-gray-300 font-bold mb-1.5">⏸️ 中途暫停權限</label>
+                        <select id="t-nopause" onchange="updateTeacherGeneratedUrl()" class="w-full px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                            <option value="1" selected>🔒 禁止中途按 Esc 暫停（正式考預設）</option>
+                            <option value="0">允許按 Esc 防偷看暫停</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-black/70 p-4 rounded-xl border-2 border-yellow-500/40">
+                    <div class="text-xs font-bold text-yellow-300 mb-2">🔗 學生考場專屬派送網址（可直接貼至教室廣播系統「派送網址」或 Google Classroom）：</div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="t-generated-url" type="text" readonly class="flex-1 px-3 py-2.5 rounded-lg bg-gray-900 border border-white/20 text-cyan-300 font-mono text-xs focus:outline-none">
+                        <button onclick="copyTeacherExamUrl()" class="rpg-btn btn-green px-5 py-2.5 text-white font-bold rounded-lg text-xs whitespace-nowrap">
+                            📋 複製派卷網址
+                        </button>
+                        <button onclick="previewManagedExamFromSetup()" class="rpg-btn btn-exam px-5 py-2.5 text-white font-bold rounded-lg text-xs whitespace-nowrap">
+                            🚀 預覽學生考場
+                        </button>
+                    </div>
+                    <div id="t-copy-status" class="text-xs text-emerald-400 font-bold mt-2 hidden"></div>
+                </div>
+            </div>
+
+            <!-- Panel 2: 1-35 Seat Live Submission Roster & Aligned CSV Export -->
+            <div id="t-panel-roster" class="hidden space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white/5 p-3 rounded-xl border border-white/10 text-xs">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="r-grade" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-yellow-500/40 text-yellow-300 font-bold">
+                            <option value="3">3 年級</option>
+                            <option value="4">4 年級</option>
+                            <option value="5" selected>5 年級</option>
+                            <option value="6">6 年級</option>
+                            <option value="1">1 年級</option>
+                            <option value="2">2 年級</option>
+                        </select>
+                        <select id="r-class" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-yellow-500/40 text-yellow-300 font-bold">
+                            <option value="1" selected>1 班</option>
+                            <option value="2">2 班</option>
+                            <option value="3">3 班</option>
+                            <option value="4">4 班</option>
+                            <option value="5">5 班</option>
+                            <option value="6">6 班</option>
+                            <option value="7">7 班</option>
+                            <option value="8">8 班</option>
+                        </select>
+                        <select id="r-today" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-white/20 text-cyan-200 font-bold">
+                            <option value="1" selected>📅 今日當堂測驗</option>
+                            <option value="0">📚 學期歷史最佳</option>
+                        </select>
+                        <select id="r-mode" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-white/20 text-purple-200 font-bold">
+                            <option value="exam" selected>⏱️ 僅檢定考</option>
+                            <option value="all">🌟 全部模式</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="loadClassRoster()" class="px-3 py-1.5 rounded-lg bg-gray-800 border border-cyan-400/40 text-cyan-300 font-bold hover:bg-gray-700 cursor-pointer">
+                            🔄 立即同步
+                        </button>
+                        <button id="r-auto-btn" onclick="toggleRosterAutoRefresh()" class="px-3 py-1.5 rounded-lg bg-gray-800 border border-emerald-400/40 text-emerald-300 font-bold hover:bg-gray-700 cursor-pointer">
+                            📺 自動監考刷新 (10s)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stats Bar -->
+                <div id="r-summary-bar" class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 text-xs">
+                    <span class="text-gray-300">正在讀取本班交卷狀態...</span>
+                </div>
+
+                <!-- 01 ~ 35 Seat Grid -->
+                <div id="roster-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2 max-h-[44vh] overflow-y-auto p-1"></div>
+
+                <!-- Export Aligned 1-35 CSV / Excel Column -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportClassRosterCSV()" class="rpg-btn btn-green px-4 py-2.5 text-white font-bold rounded-lg text-xs flex items-center gap-1.5">
+                            <span>📥</span> 匯出 01~35 號對齊 CSV (Excel)
+                        </button>
+                        <button onclick="copyClassScoresColumn()" class="rpg-btn btn-infinite px-4 py-2.5 text-white font-bold rounded-lg text-xs flex items-center gap-1.5">
+                            <span>📋</span> 複製 01~35 號純分數欄 (直貼成績單)
+                        </button>
+                    </div>
+                    <div id="r-export-status" class="text-xs text-emerald-400 font-bold"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // --- Version & Configuration ---
-        const GAME_VERSION = "V3.5 PRO";
+        const GAME_VERSION = "V4.0 PRO";
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmHfUWmFdiZK1GO5M48KC9vbuaj6khsIQNwzY6Ny0XIZcOUyr68vkUPHTv4nq2oE2S/exec';
         const LOCAL_RANK_KEY = 'xining_guardian_ranks';
         const PROFILE_KEY = 'xining_guardian_profile';
-        const EXAM_DURATION_MS = 180000; // 3 Minutes Standardized Classroom Exam
+        const EXAM_DURATION_MS = 180000; // Default 3 Minutes Standardized Classroom Exam
         document.getElementById('version-display').innerText = GAME_VERSION;
 
         // --- Hero Classes & Blind Master Mode ---
@@ -1619,8 +1888,9 @@
                 return scope.chars;
             }
             if (stage && stage.isExam) {
-                if (gameState.examRemainingMs > 130000) return "ASDFGHJKL";
-                if (gameState.examRemainingMs > 70000) return "ASDFGHJKLQWERTYUIOP";
+                const frac = gameState.examRemainingMs / Math.max(1, gameState.examDurationMs || EXAM_DURATION_MS);
+                if (frac > 0.72) return "ASDFGHJKL";
+                if (frac > 0.39) return "ASDFGHJKLQWERTYUIOP";
                 return "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
             }
             return stage ? stage.chars : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -1689,6 +1959,9 @@
         let stageClearTimer = null;
         let upgradeMenuTimer = null;
         let lbLiveTimer = null;
+        let rosterAutoTimer = null;
+        let lastLoadedRoster = null;
+        let managedExamConfig = null;
         let lastTopLeaderKey = null;
         let currentLeaderboardMode = 'all';
         let currentLeaderboardGrade = 'all';
@@ -1698,6 +1971,8 @@
         let gameState = {
             status: 'START',
             mode: 'story',
+            isManagedExam: false,
+            noPause: false,
             heroClass: 'knight',
             blindMode: false,
             keyScope: 'default',
@@ -1793,6 +2068,19 @@
                     }
                 });
             }
+
+            const lobbyNameInput = document.getElementById('lobby-name-input');
+            if (lobbyNameInput) {
+                lobbyNameInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        startManagedExam();
+                    }
+                });
+            }
+
+            initExamLobbySeats();
+            updateTeacherGeneratedUrl();
+            initUrlManagedExamIfPresent();
         };
 
         function resizeCanvas() {
@@ -1826,8 +2114,14 @@
 
         function updatePauseButtonUI() {
             const btn = document.getElementById('btn-pause');
+            const teacherBtn = document.getElementById('btn-teacher-console');
+            if (teacherBtn) {
+                const hideTeacherBtn = gameState.status === 'PLAYING' || Boolean(managedExamConfig && managedExamConfig.fromUrl);
+                teacherBtn.classList.toggle('hidden', hideTeacherBtn);
+                teacherBtn.classList.toggle('flex', !hideTeacherBtn);
+            }
             if (!btn) return;
-            if (gameState.status === 'PLAYING') {
+            if (gameState.status === 'PLAYING' && !gameState.noPause) {
                 btn.classList.remove('hidden');
                 btn.classList.add('flex');
                 btn.innerHTML = isUserPaused
@@ -1841,6 +2135,10 @@
 
         function togglePause(forceState) {
             if (gameState.status !== 'PLAYING') return;
+            if (gameState.noPause && forceState !== false) {
+                createFloatingText(canvas.width/2, 120, "🔒 正式考場不開放中途暫停", "#facc15", 18);
+                return;
+            }
             const next = typeof forceState === 'boolean' ? forceState : !isUserPaused;
             if (next === isUserPaused) return;
             isUserPaused = next;
@@ -1864,10 +2162,17 @@
             document.getElementById('report-card-container').classList.remove('flex');
             document.getElementById('leaderboard-screen').classList.add('hidden');
             document.getElementById('leaderboard-screen').classList.remove('flex');
-            document.getElementById('start-screen').classList.remove('hidden');
             if (ctx && canvas) {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
             }
+            if (managedExamConfig && managedExamConfig.active) {
+                showExamLobbyScreen();
+            } else {
+                document.getElementById('exam-lobby-screen').classList.add('hidden');
+                document.getElementById('exam-lobby-screen').classList.remove('flex');
+                document.getElementById('start-screen').classList.remove('hidden');
+            }
+            updatePauseButtonUI();
         }
 
         function isFormControlTarget(el) {
@@ -1919,11 +2224,13 @@
         }
 
         // --- Game Controls ---
-        function startGame(mode) {
+        function startGame(mode, opts = {}) {
             initAudio();
             startBGM();
 
             document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('exam-lobby-screen').classList.add('hidden');
+            document.getElementById('exam-lobby-screen').classList.remove('flex');
             document.getElementById('report-card-container').classList.add('hidden');
             document.getElementById('report-card-container').classList.remove('flex');
             document.getElementById('leaderboard-screen').classList.add('hidden');
@@ -1931,7 +2238,7 @@
             document.getElementById('hud').classList.remove('hidden');
             document.getElementById('hud').classList.add('flex');
             
-            resetGame(mode);
+            resetGame(mode, opts);
 
             const kbBar = document.getElementById('keyboard-guide-bar');
             if (gameState.blindMode) {
@@ -1958,7 +2265,7 @@
             animationId = requestAnimationFrame(loop);
         }
 
-        function resetGame(mode = 'story') {
+        function resetGame(mode = 'story', opts = {}) {
             if (stageClearTimer) { clearTimeout(stageClearTimer); stageClearTimer = null; }
             if (upgradeMenuTimer) { clearTimeout(upgradeMenuTimer); upgradeMenuTimer = null; }
             isComposing = false;
@@ -1974,20 +2281,29 @@
                 pauseModal.classList.remove('flex');
             }
 
-            const cls = HERO_CLASSES[selectedHeroClass] || HERO_CLASSES.knight;
-            const normalizedMode = ['story', 'infinite', 'exam'].includes(mode) ? mode : 'story';
-            const activeDrill = Array.isArray(pendingDrillKeys) && pendingDrillKeys.length > 0 ? [...pendingDrillKeys] : null;
+            const isManaged = Boolean(opts && opts.managed && managedExamConfig && managedExamConfig.active);
+            const cls = isManaged ? HERO_CLASSES.knight : (HERO_CLASSES[selectedHeroClass] || HERO_CLASSES.knight);
+            const normalizedMode = isManaged ? 'exam' : (['story', 'infinite', 'exam'].includes(mode) ? mode : 'story');
+            const activeDrill = (!isManaged && Array.isArray(pendingDrillKeys) && pendingDrillKeys.length > 0) ? [...pendingDrillKeys] : null;
             pendingDrillKeys = null;
+
+            const examDurMs = isManaged
+                ? Math.max(30, Number(managedExamConfig.durationSec) || 180) * 1000
+                : EXAM_DURATION_MS;
+            const effectiveBlind = isManaged ? Boolean(managedExamConfig.blind) : Boolean(selectedBlindMode);
+            const effectiveScope = isManaged ? (managedExamConfig.scope || 'default') : (selectedKeyScope || 'default');
 
             gameState = {
                 status: 'START',
                 mode: normalizedMode,
+                isManagedExam: isManaged,
+                noPause: isManaged ? Boolean(managedExamConfig.noPause) : false,
                 heroClass: cls.id,
-                blindMode: Boolean(selectedBlindMode),
-                keyScope: selectedKeyScope || 'default',
+                blindMode: effectiveBlind,
+                keyScope: effectiveScope,
                 drillKeys: activeDrill,
-                examDurationMs: EXAM_DURATION_MS,
-                examRemainingMs: EXAM_DURATION_MS,
+                examDurationMs: examDurMs,
+                examRemainingMs: examDurMs,
                 currentStageIdx: 0,
                 score: 0,
                 enemies: [],
@@ -2004,10 +2320,10 @@
                 bossLockedPartId: null,
                 hp: cls.hp,
                 maxHp: cls.hp,
-                scoreMult: cls.scoreMult,
+                scoreMult: isManaged ? 1.0 : cls.scoreMult,
                 speedMult: 1.0,
                 shield: normalizedMode === 'exam' ? false : cls.startShield,
-                feverThreshold: cls.feverThreshold,
+                feverThreshold: isManaged ? 20 : cls.feverThreshold,
                 runeChance: cls.runeChance,
                 frostBonus: cls.frostBonus,
                 anchorHeal: false,
@@ -2037,8 +2353,13 @@
 
             const classBadge = document.getElementById('class-hud-badge');
             if (classBadge) {
-                classBadge.innerText = cls.shortName;
-                classBadge.className = cls.hudClass;
+                if (isManaged) {
+                    classBadge.innerText = `🪪 ${managedExamConfig.studentGrade}年${managedExamConfig.studentClass}班 ${managedExamConfig.studentSeat}號`;
+                    classBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded text-purple-200 bg-purple-950/80 border border-purple-400/50';
+                } else {
+                    classBadge.innerText = cls.shortName;
+                    classBadge.className = cls.hudClass;
+                }
             }
             const blindBadge = document.getElementById('blind-hud-badge');
             if (blindBadge) {
@@ -2081,10 +2402,13 @@
             document.getElementById('boss-hud').classList.remove('visible');
             
             const stage = LEVELS[idx];
-            document.getElementById('stage-name').innerText = stage.name;
+            const stageTitle = (stage.isExam && gameState.isManagedExam)
+                ? `${managedExamConfig.studentGrade}年${managedExamConfig.studentClass}班 正式英打檢定`
+                : stage.name;
+            document.getElementById('stage-name').innerText = stageTitle;
             document.getElementById('stage-name').style.color = stage.color;
             
-            createFloatingText(canvas.width/2, canvas.height/2, stage.name, stage.color, 36);
+            createFloatingText(canvas.width/2, canvas.height/2, stageTitle, stage.color, 34);
         }
 
         // --- Main Game Loop ---
@@ -3748,13 +4072,14 @@
             const durationSec = Math.max(1, Math.round(activeMs / 1000));
             const durationMin = durationSec / 60;
 
+            const examMinLabel = Math.max(1, Math.round((gameState.examDurationMs || EXAM_DURATION_MS) / 60000));
             const titleEl = document.getElementById('result-title');
             const subtitleEl = document.getElementById('result-subtitle');
             
             if (gameState.mode === 'exam') {
                 titleEl.innerText = "EXAM COMPLETE!";
                 titleEl.className = "text-3xl md:text-5xl font-black pixel-font text-purple-300 mb-3 drop-shadow-md";
-                subtitleEl.innerText = "3 分鐘標準英打檢定完成！以下為你的指法熱力診斷與電腦課建議評分：";
+                subtitleEl.innerText = `${examMinLabel} 分鐘標準英打檢定完成！以下為你的指法熱力診斷與電腦課建議評分：`;
             } else if (isVictory) {
                 titleEl.innerText = "LEGENDARY!";
                 titleEl.className = "text-4xl md:text-5xl font-black pixel-font text-yellow-400 mb-3 drop-shadow-md";
@@ -3811,15 +4136,18 @@
                 savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {};
             } catch (e) {}
 
+            const initGrade = gameState.isManagedExam
+                ? (managedExamConfig.studentGrade || '')
+                : (savedProfile.grade || '');
             const initEval = calcSchoolGradeScore(
-                wpm, accuracy, savedProfile.grade || '', gameState.mode, isVictory, gameState.currentStageIdx
+                wpm, accuracy, initGrade, gameState.mode, isVictory, gameState.currentStageIdx
             );
             const scopeNote = (gameState.keyScope && gameState.keyScope !== 'default')
                 ? `[${KEY_SCOPES[gameState.keyScope].label}]`
                 : '';
 
             const stageProgress = gameState.mode === 'exam'
-                ? `3分檢定 ${initEval.score100}分${scopeNote}`
+                ? `${examMinLabel}分檢定 ${initEval.score100}分${scopeNote}`
                 : (gameState.mode === 'infinite'
                     ? `無限波次 ${gameState.bossWaveCount + 1}${scopeNote}`
                     : (isVictory ? `全破 (4/4)${scopeNote}` : `第 ${gameState.currentStageIdx + 1} 關陣亡${scopeNote}`));
@@ -3827,6 +4155,8 @@
             // Prepare leaderboard submission state
             lastReportStats = {
                 mode: gameState.mode || 'story',
+                isManagedExam: Boolean(gameState.isManagedExam),
+                examMinLabel: examMinLabel,
                 isVictory: Boolean(isVictory),
                 currentStageIdx: gameState.currentStageIdx,
                 scopeNote: scopeNote,
@@ -3844,7 +4174,9 @@
 
             const clsInfo = HERO_CLASSES[gameState.heroClass] || HERO_CLASSES.knight;
             const certClassBadge = document.getElementById('cert-class-badge');
-            if (certClassBadge) certClassBadge.innerText = clsInfo.badgeLabel;
+            if (certClassBadge) {
+                certClassBadge.innerText = gameState.isManagedExam ? '⚖️ 正式考場統一基準' : clsInfo.badgeLabel;
+            }
             const certBlindBadge = document.getElementById('cert-blind-badge');
             if (certBlindBadge) certBlindBadge.classList.toggle('hidden', !gameState.blindMode);
 
@@ -3853,6 +4185,10 @@
             const cheatBadge = document.getElementById('cert-cheat-badge');
             if (cheatBadge) cheatBadge.classList.toggle('hidden', !gameState.usedCheat);
 
+            if (drillBtn) {
+                drillBtn.classList.toggle('hidden', Boolean(managedExamConfig && managedExamConfig.fromUrl));
+            }
+
             const gradeEl = document.getElementById('player-grade-select');
             const classEl = document.getElementById('player-class-select');
             const seatEl = document.getElementById('player-seat-input');
@@ -3860,10 +4196,23 @@
             const submitBtn = document.getElementById('submit-score-btn');
             const submitStatus = document.getElementById('submit-status');
 
-            if (gradeEl) gradeEl.value = savedProfile.grade || '';
-            if (classEl) classEl.value = savedProfile.classNo || '';
-            if (seatEl) seatEl.value = savedProfile.seatNo || '';
-            if (nameInput) nameInput.value = savedProfile.name || '';
+            if (gameState.isManagedExam && managedExamConfig) {
+                recordManagedExamAttempt(
+                    managedExamConfig,
+                    managedExamConfig.studentGrade,
+                    managedExamConfig.studentClass,
+                    managedExamConfig.studentSeat
+                );
+                if (gradeEl) gradeEl.value = managedExamConfig.studentGrade;
+                if (classEl) classEl.value = managedExamConfig.studentClass;
+                if (seatEl) seatEl.value = String(parseInt(managedExamConfig.studentSeat, 10));
+                if (nameInput) nameInput.value = managedExamConfig.studentName;
+            } else {
+                if (gradeEl) gradeEl.value = savedProfile.grade || '';
+                if (classEl) classEl.value = savedProfile.classNo || '';
+                if (seatEl) seatEl.value = savedProfile.seatNo || '';
+                if (nameInput) nameInput.value = savedProfile.name || '';
+            }
             onProfileInputChange();
 
             if (gameState.usedCheat) {
@@ -3882,8 +4231,11 @@
                     submitStatus.className = 'text-[11px] text-red-400 mt-2 font-bold';
                 }
             } else {
-                if (gradeEl) gradeEl.disabled = false;
-                if (nameInput) nameInput.disabled = false;
+                const lockIdentity = Boolean(gameState.isManagedExam);
+                if (gradeEl) gradeEl.disabled = lockIdentity;
+                if (classEl) classEl.disabled = lockIdentity || (gradeEl && gradeEl.value === 'guest');
+                if (seatEl) seatEl.disabled = lockIdentity || (gradeEl && gradeEl.value === 'guest');
+                if (nameInput) nameInput.disabled = lockIdentity;
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerText = '📤 上傳';
@@ -3898,6 +4250,11 @@
             const container = document.getElementById('report-card-container');
             container.classList.remove('hidden');
             container.classList.add('flex');
+
+            // 0-Second Automatic Submission for Managed Classroom Exam!
+            if (gameState.isManagedExam && !gameState.usedCheat) {
+                submitScore({ autoFromExam: true });
+            }
         }
 
         function onProfileInputChange() {
@@ -3931,18 +4288,20 @@
                 if (sgEl) sgEl.innerText = `${evalRes.score100}`;
                 if (sgStdEl) sgStdEl.innerText = evalRes.standardLabel;
                 if (lastReportStats.mode === 'exam') {
-                    lastReportStats.stageProgress = `3分檢定 ${evalRes.score100}分${lastReportStats.scopeNote || ''}`;
+                    const mLbl = lastReportStats.examMinLabel || 3;
+                    lastReportStats.stageProgress = `${mLbl}分檢定 ${evalRes.score100}分${lastReportStats.scopeNote || ''}`;
                     const progBadge = document.getElementById('cert-progress-badge');
                     if (progBadge) progBadge.innerText = `進度：${lastReportStats.stageProgress}`;
                 }
             }
 
+            const lockedManaged = Boolean(lastReportStats && lastReportStats.isManagedExam);
             if (classEl) {
-                classEl.disabled = isGuest || Boolean(lastReportStats && lastReportStats.usedCheat) || hasSubmittedScore;
+                classEl.disabled = lockedManaged || isGuest || Boolean(lastReportStats && lastReportStats.usedCheat) || hasSubmittedScore;
                 if (isGuest) classEl.value = '';
             }
             if (seatEl) {
-                seatEl.disabled = isGuest || Boolean(lastReportStats && lastReportStats.usedCheat) || hasSubmittedScore;
+                seatEl.disabled = lockedManaged || isGuest || Boolean(lastReportStats && lastReportStats.usedCheat) || hasSubmittedScore;
                 if (isGuest) seatEl.value = '';
             }
 
@@ -4037,8 +4396,9 @@
             }
         }
 
-        async function submitScore() {
+        async function submitScore(opts = {}) {
             if (hasSubmittedScore || !lastReportStats) return;
+            const autoFromExam = Boolean(opts && opts.autoFromExam);
             const gradeEl = document.getElementById('player-grade-select');
             const classEl = document.getElementById('player-class-select');
             const seatEl = document.getElementById('player-seat-input');
@@ -4067,7 +4427,7 @@
                     submitStatus.innerText = '⚠️ 請先選擇「年級」（非校內學生請選「教師 / 訪客」）！';
                     submitStatus.className = 'text-[11px] text-amber-300 mt-2 font-bold';
                 }
-                if (gradeEl) gradeEl.focus();
+                if (gradeEl && !autoFromExam) gradeEl.focus();
                 return;
             }
 
@@ -4077,8 +4437,10 @@
                     submitStatus.innerText = '⚠️ 請完整選擇「班級」並填寫正確「座號 (1~35)」！';
                     submitStatus.className = 'text-[11px] text-amber-300 mt-2 font-bold';
                 }
-                if (!classNo && classEl) classEl.focus();
-                else if (seatEl) seatEl.focus();
+                if (!autoFromExam) {
+                    if (!classNo && classEl) classEl.focus();
+                    else if (seatEl) seatEl.focus();
+                }
                 return;
             }
 
@@ -4088,7 +4450,7 @@
                     submitStatus.innerText = '⚠️ 請輸入「姓名」再上傳戰績！';
                     submitStatus.className = 'text-[11px] text-amber-300 mt-2 font-bold';
                 }
-                if (nameInput) nameInput.focus();
+                if (nameInput && !autoFromExam) nameInput.focus();
                 return;
             }
 
@@ -4099,12 +4461,7 @@
                 localStorage.setItem(PROFILE_KEY, JSON.stringify({ grade, classNo, seatNo: grade === 'guest' ? '' : String(seatNum), name }));
             } catch (e) {}
 
-            const date = new Date().toLocaleString('zh-TW', {
-                timeZone: 'Asia/Taipei',
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit'
-            });
+            const date = getTaipeiDateYMD();
 
             const entry = {
                 gradeClass: gradeClass,
@@ -4129,24 +4486,49 @@
             if (nameInput) nameInput.disabled = true;
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.innerText = '上傳中...';
+                submitBtn.innerText = autoFromExam ? '自動交卷中...' : '上傳中...';
                 submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            if (submitStatus && autoFromExam) {
+                submitStatus.classList.remove('hidden');
+                submitStatus.innerText = '⏳ 正在自動繳交測驗成績至雲端試算表...';
+                submitStatus.className = 'text-xs text-cyan-300 mt-2 font-bold';
             }
 
             const cloudOk = await submitScoreToGoogleSheet(entry);
 
-            if (submitBtn) submitBtn.innerText = '✅ 已登錄';
+            if (submitBtn) {
+                if (cloudOk) {
+                    submitBtn.innerText = autoFromExam ? '✅ 已交卷' : '✅ 已登錄';
+                } else {
+                    hasSubmittedScore = false;
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = '🔄 重新上傳';
+                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
             if (submitStatus) {
                 submitStatus.classList.remove('hidden');
-                submitStatus.innerText = cloudOk
-                    ? '✅ 戰績已成功寫入《西寧校園守護者英打英雄榜》與班級成績彙整！'
-                    : '⚠️ 已暫存於本機紀錄（雲端服務目前離線）。';
-                submitStatus.className = cloudOk
-                    ? 'text-[11px] text-green-400 mt-2 font-bold'
-                    : 'text-[11px] text-amber-300 mt-2 font-bold';
+                if (autoFromExam) {
+                    submitStatus.innerText = cloudOk
+                        ? `✅ 已自動交卷成功！${gradeClass} ${seatNo}號 ${name} 的成績（建議評分 ${lastReportStats.schoolScore} 分）已寫入雲端成績單！`
+                        : '⚠️ 雲端暫時離線，成績已先備份於本機，請點擊「🔄 重新上傳」補交！';
+                    submitStatus.className = cloudOk
+                        ? 'text-xs text-emerald-400 mt-2.5 font-bold bg-emerald-950/60 py-1.5 px-3 rounded border border-emerald-500/40'
+                        : 'text-xs text-amber-300 mt-2 font-bold';
+                } else {
+                    submitStatus.innerText = cloudOk
+                        ? '✅ 戰績已成功寫入《西寧校園守護者英打英雄榜》與班級成績彙整！'
+                        : '⚠️ 已暫存於本機紀錄（雲端服務目前離線，可點重新上傳）。';
+                    submitStatus.className = cloudOk
+                        ? 'text-[11px] text-green-400 mt-2 font-bold'
+                        : 'text-[11px] text-amber-300 mt-2 font-bold';
+                }
             }
 
-            openLeaderboard(entry.mode, grade);
+            if (!autoFromExam) {
+                openLeaderboard(entry.mode, grade);
+            }
         }
 
         function updateLeaderboardTabStyles() {
@@ -4305,6 +4687,595 @@
                 );
                 tbody.appendChild(tr);
             });
+        }
+
+        // --- V4.0 Teacher Exam Console, Pre-Exam Sign-In Lobby, Live 1-35 Roster & Aligned CSV Export ---
+        function getTaipeiDateYMD() {
+            const parts = new Date().toLocaleDateString('zh-TW', {
+                timeZone: 'Asia/Taipei',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).split(/[\/\-]/);
+            if (parts.length === 3) {
+                return `${parts[0]}/${parts[1].padStart(2, '0')}/${parts[2].padStart(2, '0')}`;
+            }
+            return parts.join('/');
+        }
+
+        function initExamLobbySeats() {
+            const seatSel = document.getElementById('lobby-seat-select');
+            if (!seatSel) return;
+            seatSel.innerHTML = '<option value="">請選擇座號</option>';
+            for (let i = 1; i <= 35; i++) {
+                const pad = String(i).padStart(2, '0');
+                const opt = document.createElement('option');
+                opt.value = pad;
+                opt.textContent = `${pad} 號`;
+                seatSel.appendChild(opt);
+            }
+        }
+
+        function parseManagedExamFromUrl() {
+            const params = new URLSearchParams(window.location.search || '');
+            if (params.get('exam') !== '1') return null;
+            const g = params.get('g') || '';
+            const c = params.get('c') || '';
+            const secRaw = parseInt(params.get('sec') || '180', 10);
+            const durationSec = [60, 120, 180].includes(secRaw) ? secRaw : 180;
+            const sc = params.get('scope') || 'default';
+            const scope = KEY_SCOPES[sc] ? sc : 'default';
+            const blind = params.get('blind') === '1';
+            const maxRaw = parseInt(params.get('max') || '0', 10);
+            const maxAttempts = (!isNaN(maxRaw) && maxRaw >= 0 && maxRaw <= 5) ? maxRaw : 0;
+            const noPause = params.get('nopause') !== '0';
+            return {
+                active: true,
+                fromUrl: true,
+                grade: ['1', '2', '3', '4', '5', '6'].includes(g) ? g : '',
+                classNo: ['1', '2', '3', '4', '5', '6', '7', '8'].includes(c) ? c : '',
+                durationSec,
+                scope,
+                blind,
+                maxAttempts,
+                noPause,
+                studentGrade: '',
+                studentClass: '',
+                studentSeat: '',
+                studentName: ''
+            };
+        }
+
+        function initUrlManagedExamIfPresent() {
+            const cfg = parseManagedExamFromUrl();
+            if (!cfg) return;
+            managedExamConfig = cfg;
+            showExamLobbyScreen();
+            updatePauseButtonUI();
+        }
+
+        function getExamAttemptStorageKey(cfg, grade, classNo, seatPad) {
+            const today = getTaipeiDateYMD();
+            return `xining_exam_att_${today}_${grade}_${classNo}_${cfg.durationSec}_${cfg.scope}_${seatPad}`;
+        }
+
+        function getManagedExamUsedAttempts(cfg, grade, classNo, seatPad) {
+            if (!cfg || !grade || !classNo || !seatPad) return 0;
+            try {
+                return parseInt(localStorage.getItem(getExamAttemptStorageKey(cfg, grade, classNo, seatPad)) || '0', 10) || 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function recordManagedExamAttempt(cfg, grade, classNo, seatPad) {
+            if (!cfg || !grade || !classNo || !seatPad) return;
+            try {
+                const k = getExamAttemptStorageKey(cfg, grade, classNo, seatPad);
+                const cur = parseInt(localStorage.getItem(k) || '0', 10) || 0;
+                localStorage.setItem(k, String(cur + 1));
+            } catch (e) {}
+        }
+
+        function showExamLobbyScreen() {
+            if (!managedExamConfig) return;
+            const cfg = managedExamConfig;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('teacher-modal').classList.add('hidden');
+            document.getElementById('teacher-modal').classList.remove('flex');
+            document.getElementById('report-card-container').classList.add('hidden');
+            document.getElementById('report-card-container').classList.remove('flex');
+
+            const lobby = document.getElementById('exam-lobby-screen');
+            lobby.classList.remove('hidden');
+            lobby.classList.add('flex');
+
+            const gSel = document.getElementById('lobby-grade-select');
+            const cSel = document.getElementById('lobby-class-select');
+            const sSel = document.getElementById('lobby-seat-select');
+            const nInp = document.getElementById('lobby-name-input');
+            const exitBtn = document.getElementById('btn-exit-exam-lobby');
+
+            if (cfg.grade) {
+                gSel.value = cfg.grade;
+                gSel.disabled = true;
+            } else {
+                gSel.disabled = false;
+            }
+            if (cfg.classNo) {
+                cSel.value = cfg.classNo;
+                cSel.disabled = true;
+            } else {
+                cSel.disabled = false;
+            }
+
+            // Shared classroom PC safety: only preserve seat/name from current exam session!
+            sSel.value = cfg.studentSeat || '';
+            nInp.value = cfg.studentName || '';
+
+            const titleEl = document.getElementById('exam-lobby-title');
+            if (titleEl) {
+                titleEl.innerText = (cfg.grade && cfg.classNo)
+                    ? `📝 ${cfg.grade}年${cfg.classNo}班 英打正式檢定考場`
+                    : '📝 西寧國小英打正式檢定考場';
+            }
+
+            const minNum = Math.round(cfg.durationSec / 60);
+            document.getElementById('exam-rule-time').innerText = `${minNum} 分鐘 (${cfg.durationSec}秒)`;
+            document.getElementById('exam-rule-scope').innerText = KEY_SCOPES[cfg.scope] ? KEY_SCOPES[cfg.scope].label : '標準漸進';
+            document.getElementById('exam-rule-blind').innerText = cfg.blind ? '🙈 強制盲打' : '顯示指位引導';
+            if (exitBtn) {
+                exitBtn.classList.toggle('hidden', Boolean(cfg.fromUrl));
+            }
+            const rosterShortcut = document.getElementById('lb-roster-shortcut');
+            if (rosterShortcut) {
+                rosterShortcut.classList.toggle('hidden', Boolean(cfg.fromUrl));
+            }
+
+            updateExamLobbyAttemptInfo();
+        }
+
+        function updateExamLobbyAttemptInfo() {
+            if (!managedExamConfig) return;
+            const cfg = managedExamConfig;
+            const g = document.getElementById('lobby-grade-select').value;
+            const c = document.getElementById('lobby-class-select').value;
+            const s = document.getElementById('lobby-seat-select').value;
+            const attEl = document.getElementById('exam-rule-attempts');
+            const errEl = document.getElementById('lobby-error-msg');
+            const startBtn = document.getElementById('btn-start-managed-exam');
+
+            if (errEl) {
+                errEl.classList.add('hidden');
+                errEl.innerText = '';
+            }
+
+            if (!cfg.maxAttempts || cfg.maxAttempts <= 0) {
+                if (attEl) attEl.innerText = '不限（取最高分）';
+                if (startBtn) startBtn.disabled = false;
+                return;
+            }
+
+            const used = s ? getManagedExamUsedAttempts(cfg, g, c, s) : 0;
+            const remain = Math.max(0, cfg.maxAttempts - used);
+            if (attEl) {
+                attEl.innerText = s ? `剩餘 ${remain} / ${cfg.maxAttempts} 次` : `限考 ${cfg.maxAttempts} 次`;
+            }
+            if (s && remain <= 0) {
+                if (startBtn) startBtn.disabled = true;
+                if (errEl) {
+                    errEl.classList.remove('hidden');
+                    errEl.innerText = `✅ ${g}年${c}班 ${s}號 已完成本堂測驗次數上限 (${cfg.maxAttempts}/${cfg.maxAttempts} 次)，系統已自動為你保留最高成績！`;
+                    errEl.className = 'text-xs text-emerald-300 font-bold mt-3';
+                }
+            } else {
+                if (startBtn) startBtn.disabled = false;
+            }
+        }
+
+        function startManagedExam() {
+            if (!managedExamConfig) return;
+            const cfg = managedExamConfig;
+            const g = document.getElementById('lobby-grade-select').value;
+            const c = document.getElementById('lobby-class-select').value;
+            const s = document.getElementById('lobby-seat-select').value;
+            const n = document.getElementById('lobby-name-input').value.trim();
+            const errEl = document.getElementById('lobby-error-msg');
+
+            const showErr = (msg) => {
+                if (errEl) {
+                    errEl.classList.remove('hidden');
+                    errEl.innerText = msg;
+                    errEl.className = 'text-xs text-amber-300 font-bold mt-3';
+                }
+            };
+
+            if (!g || !c) {
+                showErr('⚠️ 請確認年級與班級！');
+                return;
+            }
+            if (!s) {
+                showErr('⚠️ 請先選擇你的「座號 (01~35)」！');
+                document.getElementById('lobby-seat-select').focus();
+                return;
+            }
+            if (!n) {
+                showErr('⚠️ 請輸入你的「真實姓名」再開始測驗！');
+                document.getElementById('lobby-name-input').focus();
+                return;
+            }
+            if (cfg.maxAttempts > 0) {
+                const used = getManagedExamUsedAttempts(cfg, g, c, s);
+                if (used >= cfg.maxAttempts) {
+                    updateExamLobbyAttemptInfo();
+                    return;
+                }
+            }
+
+            cfg.studentGrade = g;
+            cfg.studentClass = c;
+            cfg.studentSeat = s;
+            cfg.studentName = n;
+
+            startGame('exam', { managed: true });
+        }
+
+        function exitManagedExamLobby() {
+            if (managedExamConfig && managedExamConfig.fromUrl) return;
+            managedExamConfig = null;
+            document.getElementById('exam-lobby-screen').classList.add('hidden');
+            document.getElementById('exam-lobby-screen').classList.remove('flex');
+            document.getElementById('start-screen').classList.remove('hidden');
+            updatePauseButtonUI();
+        }
+
+        // --- Teacher Console Functions ---
+        function openTeacherModal(tab = 'setup') {
+            const modal = document.getElementById('teacher-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            updateTeacherGeneratedUrl();
+            switchTeacherTab(tab);
+        }
+
+        function closeTeacherModal() {
+            stopRosterAutoRefresh();
+            const modal = document.getElementById('teacher-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchTeacherTab(tab) {
+            const isRoster = tab === 'roster';
+            document.getElementById('t-panel-setup').classList.toggle('hidden', isRoster);
+            document.getElementById('t-panel-roster').classList.toggle('hidden', !isRoster);
+
+            document.getElementById('t-tab-setup').className = !isRoster
+                ? 'px-4 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-black cursor-pointer'
+                : 'px-4 py-2 rounded-lg text-xs font-bold bg-gray-800 text-gray-200 border border-white/15 cursor-pointer';
+            document.getElementById('t-tab-roster').className = isRoster
+                ? 'px-4 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-black cursor-pointer'
+                : 'px-4 py-2 rounded-lg text-xs font-bold bg-gray-800 text-gray-200 border border-white/15 cursor-pointer';
+
+            if (isRoster) {
+                loadClassRoster();
+            } else {
+                stopRosterAutoRefresh();
+            }
+        }
+
+        function buildTeacherExamConfigFromUI() {
+            return {
+                active: true,
+                fromUrl: false,
+                grade: document.getElementById('t-grade').value,
+                classNo: document.getElementById('t-class').value,
+                durationSec: parseInt(document.getElementById('t-sec').value, 10) || 180,
+                scope: document.getElementById('t-scope').value || 'default',
+                blind: document.getElementById('t-blind').value === '1',
+                maxAttempts: parseInt(document.getElementById('t-max').value, 10) || 0,
+                noPause: document.getElementById('t-nopause').value === '1',
+                studentGrade: '',
+                studentClass: '',
+                studentSeat: '',
+                studentName: ''
+            };
+        }
+
+        function updateTeacherGeneratedUrl() {
+            const urlInp = document.getElementById('t-generated-url');
+            if (!urlInp) return;
+            const cfg = buildTeacherExamConfigFromUI();
+            const base = window.location.origin && window.location.origin !== 'null'
+                ? `${window.location.origin}${window.location.pathname}`
+                : 'https://dinghnes.github.io/type/new/';
+            const qs = new URLSearchParams({
+                exam: '1',
+                g: cfg.grade,
+                c: cfg.classNo,
+                sec: String(cfg.durationSec),
+                scope: cfg.scope,
+                blind: cfg.blind ? '1' : '0',
+                max: String(cfg.maxAttempts),
+                nopause: cfg.noPause ? '1' : '0'
+            });
+            urlInp.value = `${base}?${qs.toString()}`;
+            // Sync roster dropdown defaults to match teacher's selected class
+            const rg = document.getElementById('r-grade');
+            const rc = document.getElementById('r-class');
+            if (rg) rg.value = cfg.grade;
+            if (rc) rc.value = cfg.classNo;
+        }
+
+        async function copyTeacherExamUrl() {
+            updateTeacherGeneratedUrl();
+            const urlInp = document.getElementById('t-generated-url');
+            const st = document.getElementById('t-copy-status');
+            if (!urlInp) return;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(urlInp.value);
+                } else {
+                    urlInp.select();
+                    document.execCommand('copy');
+                }
+                if (st) {
+                    st.innerText = '✅ 已複製專屬派卷網址！可直接用電腦教室廣播系統派送給全班學生。';
+                    st.classList.remove('hidden');
+                }
+            } catch (e) {
+                urlInp.select();
+            }
+        }
+
+        function previewManagedExamFromSetup() {
+            managedExamConfig = buildTeacherExamConfigFromUI();
+            closeTeacherModal();
+            showExamLobbyScreen();
+            updatePauseButtonUI();
+        }
+
+        function buildLocalRosterFallback(gradeClass, modeFilter, onlyToday) {
+            const today = getTaipeiDateYMD();
+            const seats = {};
+            const gradeDigit = (gradeClass.match(/^(\d)年/) || [])[1] || '5';
+            try {
+                const list = JSON.parse(localStorage.getItem(LOCAL_RANK_KEY) || '[]');
+                if (Array.isArray(list)) {
+                    list.forEach(r => {
+                        if (r.gradeClass !== gradeClass) return;
+                        if (!r.seatNo || r.seatNo === '-') return;
+                        if (modeFilter && modeFilter !== 'all' && r.mode !== modeFilter) return;
+                        if (onlyToday && r.date && r.date !== today) return;
+                        const seatKey = String(r.seatNo).padStart(2, '0').slice(-2);
+                        const isVic = String(r.stageProgress || '').includes('全破') || r.mode === 'exam';
+                        const sug = calcSchoolGradeScore(r.wpm || 0, r.accuracy || 0, gradeDigit, r.mode, isVic, 0).score100;
+                        if (!seats[seatKey] || sug > seats[seatKey].suggestedScore) {
+                            const prevAtt = seats[seatKey] ? seats[seatKey].attempts : 0;
+                            seats[seatKey] = {
+                                seatNo: seatKey,
+                                name: r.name,
+                                mode: r.mode,
+                                score: r.score || 0,
+                                wpm: r.wpm || 0,
+                                accuracy: r.accuracy ?? 100,
+                                maxCombo: r.maxCombo || 0,
+                                stageProgress: r.stageProgress || '',
+                                durationSec: r.durationSec || 0,
+                                rank: r.rank || '',
+                                suggestedScore: sug,
+                                attempts: prevAtt + 1,
+                                date: r.date || today
+                            };
+                        } else {
+                            seats[seatKey].attempts++;
+                        }
+                    });
+                }
+            } catch (e) {}
+            return { seats, fromCloud: false };
+        }
+
+        async function fetchClassRoster(gradeClass, modeFilter, onlyToday) {
+            if (!GOOGLE_SCRIPT_URL) {
+                return buildLocalRosterFallback(gradeClass, modeFilter, onlyToday);
+            }
+            try {
+                const sep = GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?';
+                const url = `${GOOGLE_SCRIPT_URL}${sep}action=roster&gradeClass=${encodeURIComponent(gradeClass)}&mode=${encodeURIComponent(modeFilter)}&onlyToday=${onlyToday ? '1' : '0'}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (!data || !data.seats || typeof data.seats !== 'object') throw new Error('Invalid roster payload');
+                return { seats: data.seats, fromCloud: true };
+            } catch (e) {
+                return buildLocalRosterFallback(gradeClass, modeFilter, onlyToday);
+            }
+        }
+
+        async function loadClassRoster() {
+            const g = document.getElementById('r-grade').value;
+            const c = document.getElementById('r-class').value;
+            const onlyToday = document.getElementById('r-today').value === '1';
+            const modeFilter = document.getElementById('r-mode').value || 'exam';
+            const gradeClass = `${g}年${c}班`;
+            const grid = document.getElementById('roster-grid');
+            const summaryBar = document.getElementById('r-summary-bar');
+            const expStatus = document.getElementById('r-export-status');
+            if (expStatus) expStatus.innerText = '';
+
+            const { seats, fromCloud } = await fetchClassRoster(gradeClass, modeFilter, onlyToday);
+            lastLoadedRoster = { gradeClass, seats, modeFilter, onlyToday, fromCloud };
+
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            let submittedCount = 0;
+            let sumWpm = 0;
+            let sumSug = 0;
+
+            for (let i = 1; i <= 35; i++) {
+                const pad = String(i).padStart(2, '0');
+                const rec = seats[pad] || null;
+                const card = document.createElement('div');
+
+                if (rec) {
+                    submittedCount++;
+                    sumWpm += Number(rec.wpm) || 0;
+                    sumSug += Number(rec.suggestedScore) || 0;
+                    card.className = 'roster-seat-card submitted p-2 rounded-lg border-2 border-emerald-400/70 bg-emerald-950/50 text-left shadow-[0_0_12px_rgba(16,185,129,0.2)]';
+                    const topRow = document.createElement('div');
+                    topRow.className = 'flex items-center justify-between text-[11px] font-bold';
+                    const sBadge = document.createElement('span');
+                    sBadge.className = 'text-emerald-300 font-mono';
+                    sBadge.textContent = `🟢 ${pad}號`;
+                    const scBadge = document.createElement('span');
+                    scBadge.className = 'px-1.5 py-0.5 rounded bg-emerald-500 text-black font-black text-[10px]';
+                    scBadge.textContent = `${rec.suggestedScore}分`;
+                    topRow.append(sBadge, scBadge);
+
+                    const nameRow = document.createElement('div');
+                    nameRow.className = 'text-xs font-bold text-white truncate mt-1';
+                    nameRow.textContent = rec.name || '已交卷';
+
+                    const metaRow = document.createElement('div');
+                    metaRow.className = 'text-[10px] text-emerald-200/90 font-mono mt-0.5';
+                    metaRow.textContent = `${rec.wpm}WPM • ${rec.accuracy}%${rec.attempts > 1 ? ' (' + rec.attempts + '次)' : ''}`;
+
+                    card.append(topRow, nameRow, metaRow);
+                } else {
+                    card.className = 'roster-seat-card pending p-2 rounded-lg border border-dashed border-gray-700 bg-gray-900/40 text-left opacity-70';
+                    const topRow = document.createElement('div');
+                    topRow.className = 'text-[11px] font-mono text-gray-400 font-bold';
+                    topRow.textContent = `⚪ ${pad}號`;
+                    const stRow = document.createElement('div');
+                    stRow.className = 'text-[11px] text-gray-500 mt-1';
+                    stRow.textContent = '尚未交卷';
+                    card.append(topRow, stRow);
+                }
+                grid.appendChild(card);
+            }
+
+            if (summaryBar) {
+                const avgWpm = submittedCount > 0 ? Math.round(sumWpm / submittedCount) : '--';
+                const avgSug = submittedCount > 0 ? Math.round(sumSug / submittedCount) : '--';
+                const srcTag = fromCloud ? '☁️ 雲端即時同步' : '💾 本機離線資料';
+                summaryBar.innerHTML = '';
+                const left = document.createElement('div');
+                left.className = 'font-bold text-white';
+                left.textContent = `🏫 ${gradeClass} ｜ 🟢 已交卷 ${submittedCount} 人 ｜ ⚪ 未交 ${35 - submittedCount} 人`;
+                const right = document.createElement('div');
+                right.className = 'text-cyan-300 font-mono';
+                right.textContent = `平均速度 ${avgWpm} WPM • 平均評分 ${avgSug} 分 (${srcTag})`;
+                summaryBar.append(left, right);
+            }
+        }
+
+        function stopRosterAutoRefresh() {
+            if (rosterAutoTimer) {
+                clearInterval(rosterAutoTimer);
+                rosterAutoTimer = null;
+            }
+            const btn = document.getElementById('r-auto-btn');
+            if (btn) {
+                btn.innerText = '📺 自動監考刷新 (10s)';
+                btn.className = 'px-3 py-1.5 rounded-lg bg-gray-800 border border-emerald-400/40 text-emerald-300 font-bold hover:bg-gray-700 cursor-pointer';
+            }
+        }
+
+        function toggleRosterAutoRefresh() {
+            if (rosterAutoTimer) {
+                stopRosterAutoRefresh();
+                return;
+            }
+            const btn = document.getElementById('r-auto-btn');
+            if (btn) {
+                btn.innerText = '🟢 自動監考中 (10s)';
+                btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 border border-emerald-300 text-white font-bold cursor-pointer';
+            }
+            loadClassRoster();
+            rosterAutoTimer = setInterval(() => loadClassRoster(), 10000);
+        }
+
+        function csvEscapeCell(val) {
+            let s = String(val === undefined || val === null ? '' : val);
+            if (/^[=+\-@]/.test(s)) s = "'" + s;
+            if (/[",\n\r]/.test(s)) {
+                return '"' + s.replace(/"/g, '""') + '"';
+            }
+            return s;
+        }
+
+        function buildClassRosterCSVString() {
+            const data = lastLoadedRoster || { gradeClass: '5年1班', seats: {} };
+            const headers = ['班級', '座號', '姓名', '建議評分(百)', 'WPM', '準確率(%)', '最高連擊', '原始總分', '測驗模式', '進度/備註', '交卷次數', '日期'];
+            const lines = [headers.join(',')];
+            for (let i = 1; i <= 35; i++) {
+                const pad = String(i).padStart(2, '0');
+                const rec = data.seats[pad];
+                if (rec) {
+                    const modeName = rec.mode === 'exam' ? '檢定考' : (rec.mode === 'infinite' ? '無限' : '劇情');
+                    lines.push([
+                        csvEscapeCell(data.gradeClass),
+                        csvEscapeCell(pad),
+                        csvEscapeCell(rec.name),
+                        csvEscapeCell(rec.suggestedScore),
+                        csvEscapeCell(rec.wpm),
+                        csvEscapeCell(rec.accuracy),
+                        csvEscapeCell(rec.maxCombo),
+                        csvEscapeCell(rec.score),
+                        csvEscapeCell(modeName),
+                        csvEscapeCell(rec.stageProgress),
+                        csvEscapeCell(rec.attempts),
+                        csvEscapeCell(rec.date)
+                    ].join(','));
+                } else {
+                    lines.push([
+                        csvEscapeCell(data.gradeClass),
+                        csvEscapeCell(pad),
+                        '', '', '', '', '', '', '', '未交卷', '0', ''
+                    ].join(','));
+                }
+            }
+            return lines.join('\r\n');
+        }
+
+        function exportClassRosterCSV() {
+            if (!lastLoadedRoster) return;
+            const csvBody = '\uFEFF' + buildClassRosterCSVString();
+            const blob = new Blob([csvBody], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const today = getTaipeiDateYMD().replace(/\//g, '');
+            a.href = url;
+            a.download = `${lastLoadedRoster.gradeClass}_英打測驗成績單_${today}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            const st = document.getElementById('r-export-status');
+            if (st) st.innerText = `✅ 已匯出 ${lastLoadedRoster.gradeClass} (01~35號對齊) CSV 檔案！`;
+        }
+
+        async function copyClassScoresColumn() {
+            const data = lastLoadedRoster || { gradeClass: '5年1班', seats: {} };
+            const colLines = [];
+            for (let i = 1; i <= 35; i++) {
+                const pad = String(i).padStart(2, '0');
+                const rec = data.seats[pad];
+                colLines.push(rec ? String(rec.suggestedScore) : '');
+            }
+            const text = colLines.join('\r\n');
+            const st = document.getElementById('r-export-status');
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                }
+                if (st) st.innerText = '✅ 已複製 01~35 號純分數欄（缺考自動留白），可直接貼入 Excel 成績表！';
+            } catch (e) {
+                if (st) st.innerText = '⚠️ 剪貼簿權限受限，請改用左側匯出 CSV。';
+            }
+            return text;
         }
 
         function lerp(start, end, t) {
