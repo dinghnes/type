@@ -937,7 +937,7 @@
         <div class="bg-gradient-to-b from-slate-900 via-indigo-950/95 to-black p-7 md:p-10 rounded-2xl border-4 border-purple-400/70 w-[92%] max-w-4xl text-center shadow-[0_0_55px_rgba(139,92,246,0.35)] my-auto">
             <div class="text-xs md:text-sm text-purple-300 font-bold tracking-[0.3em] uppercase mb-1.5">Xining Elementary • Standardized Typing Exam</div>
             <h1 id="exam-lobby-title" class="text-3xl md:text-5xl font-black text-yellow-300 mb-3 drop-shadow-md">📝 西寧國小英打正式檢定考場</h1>
-            <p class="text-sm md:text-base text-gray-200 mb-5">請先核對班級、選擇座號並填寫真實姓名。時間結束時系統將<span class="text-emerald-300 font-bold">自動交卷上傳成績</span>！</p>
+            <p class="text-sm md:text-base text-gray-200 mb-5">請先核對班級並選擇座號。時間結束時系統將<span class="text-emerald-300 font-bold">自動交卷上傳成績</span>！</p>
 
             <!-- Locked Exam Rules Pills -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-sm">
@@ -965,7 +965,7 @@
                     <span>🪪 考生考前簽到（必填）</span>
                     <span class="text-xs md:text-sm text-emerald-300 font-normal">⚖️ 考場已啟用統一計分基準</span>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs md:text-sm text-gray-300 mb-1.5">年級</label>
                         <select id="lobby-grade-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3.5 py-3 rounded-xl bg-gray-900 border border-white/25 text-white text-base font-bold focus:outline-none focus:border-yellow-400 disabled:opacity-70">
@@ -995,10 +995,6 @@
                         <select id="lobby-seat-select" onchange="updateExamLobbyAttemptInfo()" class="w-full px-3.5 py-3 rounded-xl bg-gray-900 border-2 border-yellow-400/70 text-yellow-200 text-base font-bold focus:outline-none focus:border-yellow-300">
                             <option value="">請選座號</option>
                         </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs md:text-sm text-yellow-300 font-bold mb-1.5">真實姓名</label>
-                        <input type="text" id="lobby-name-input" maxlength="10" placeholder="例如：王小明" class="w-full px-3.5 py-3 rounded-xl bg-gray-900 border-2 border-yellow-400/70 text-white text-base font-bold focus:outline-none focus:border-yellow-300">
                     </div>
                 </div>
                 <div id="lobby-error-msg" class="text-sm text-amber-300 font-bold mt-3.5 hidden"></div>
@@ -2134,15 +2130,6 @@
                 nameInput.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' && !hasSubmittedScore) {
                         submitScore();
-                    }
-                });
-            }
-
-            const lobbyNameInput = document.getElementById('lobby-name-input');
-            if (lobbyNameInput) {
-                lobbyNameInput.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') {
-                        startManagedExam();
                     }
                 });
             }
@@ -4383,7 +4370,9 @@
                 if (isGuest) {
                     certInfo.innerText = name ? `教師 / 訪客 • ${name}` : '教師 / 訪客';
                 } else if (grade && classNo && seatFormatted && name) {
-                    certInfo.innerText = `${grade}年${classNo}班 ${seatFormatted}號 • ${name}`;
+                    certInfo.innerText = name === `${seatFormatted}號`
+                        ? `${grade}年${classNo}班 ${seatFormatted}號`
+                        : `${grade}年${classNo}班 ${seatFormatted}號 • ${name}`;
                 } else if (grade && classNo) {
                     certInfo.innerText = `${grade}年${classNo}班 ${seatFormatted ? seatFormatted + '號 ' : ''}${name || ''}`.trim();
                 } else if (name) {
@@ -4871,7 +4860,6 @@
             const gSel = document.getElementById('lobby-grade-select');
             const cSel = document.getElementById('lobby-class-select');
             const sSel = document.getElementById('lobby-seat-select');
-            const nInp = document.getElementById('lobby-name-input');
             const exitBtn = document.getElementById('btn-exit-exam-lobby');
 
             if (cfg.grade) {
@@ -4887,9 +4875,8 @@
                 cSel.disabled = false;
             }
 
-            // Shared classroom PC safety: only preserve seat/name from current exam session!
+            // Shared classroom PC safety: only preserve seat from current exam session!
             sSel.value = cfg.studentSeat || '';
-            nInp.value = cfg.studentName || '';
 
             const titleEl = document.getElementById('exam-lobby-title');
             if (titleEl) {
@@ -4957,7 +4944,6 @@
             const g = document.getElementById('lobby-grade-select').value;
             const c = document.getElementById('lobby-class-select').value;
             const s = document.getElementById('lobby-seat-select').value;
-            const n = document.getElementById('lobby-name-input').value.trim();
             const errEl = document.getElementById('lobby-error-msg');
 
             const showErr = (msg) => {
@@ -4977,11 +4963,6 @@
                 document.getElementById('lobby-seat-select').focus();
                 return;
             }
-            if (!n) {
-                showErr('⚠️ 請輸入你的「真實姓名」再開始測驗！');
-                document.getElementById('lobby-name-input').focus();
-                return;
-            }
             if (cfg.maxAttempts > 0) {
                 const used = getManagedExamUsedAttempts(cfg, g, c, s);
                 if (used >= cfg.maxAttempts) {
@@ -4993,7 +4974,7 @@
             cfg.studentGrade = g;
             cfg.studentClass = c;
             cfg.studentSeat = s;
-            cfg.studentName = n;
+            cfg.studentName = `${s}號`;
 
             startGame('exam', { managed: true });
         }
