@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>西寧校園守護者 - 勇者攻城篇 V4.0 PRO (教師考場・自動交卷・熱力診斷版)</title>
+    <title>西寧校園守護者 - 勇者攻城篇 V4.1 PRO (當次測驗專表・一鍵清空・自動交卷版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+TC:wght@500;700;900&display=swap');
@@ -426,7 +426,7 @@
         <div id="fire-container" class="absolute w-full h-full pointer-events-none"></div>
 
         <div class="relative z-10 text-center flex flex-col items-center max-w-4xl px-4 my-auto">
-            <div class="mb-1 text-yellow-500 font-bold tracking-[0.4em] text-xs uppercase pixel-font">Xining Typing RPG • V4.0 PRO</div>
+            <div class="mb-1 text-yellow-500 font-bold tracking-[0.4em] text-xs uppercase pixel-font">Xining Typing RPG • V4.1 PRO</div>
             <h1 class="text-4xl md:text-6xl mb-3 pixel-font hero-title leading-tight">
                 西寧校園守護者
             </h1>
@@ -1005,8 +1005,12 @@
                         🔗 1. 產生派卷連結
                     </button>
                     <button id="t-tab-roster" onclick="switchTeacherTab('roster')" class="px-4 py-2 rounded-lg text-xs font-bold bg-gray-800 text-gray-200 border border-white/15 cursor-pointer">
-                        📋 2. 班級點名＆匯出成績
+                        📋 2. 當次測驗點名＆清空
                     </button>
+                    <a href="https://docs.google.com/spreadsheets/d/1gI7s2xmkA6ypv5_VqJEWqGxfmQOYiS4WXEVQTeRl4c8/edit" target="_blank" rel="noopener"
+                       class="px-3 py-2 rounded-lg text-xs font-bold bg-sky-950/80 text-sky-300 border border-sky-500/40 hover:bg-sky-900">
+                        📊 開啟雲端試算表 ↗
+                    </a>
                     <button onclick="closeTeacherModal()" class="px-3 py-2 rounded-lg text-xs font-bold bg-red-950/70 text-red-300 border border-red-500/40 hover:bg-red-900 cursor-pointer">
                         ✕ 關閉
                     </button>
@@ -1015,15 +1019,18 @@
 
             <!-- Panel 1: Exam Link Generator -->
             <div id="t-panel-setup" class="space-y-4">
-                <div class="bg-emerald-950/30 border border-emerald-500/30 p-3.5 rounded-xl text-xs text-emerald-200">
-                    💡 老師設定好下方考場條件後，複製「專屬派卷網址」透過電腦教室廣播系統派送給學生，學生電腦會<strong>自動鎖定班級與考卷設定、強制考前簽到、並在時間結束 0 秒自動交卷</strong>！
+                <div class="bg-emerald-950/30 border border-emerald-500/30 p-3.5 rounded-xl text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                    <span>💡 開考前建議先清空「📝 班級成績測驗」分頁，再複製「專屬派卷網址」廣播派送給學生，當次成績就不會與上一班混在一起！</span>
+                    <button onclick="switchTeacherTab('roster'); openClearExamDialog();" class="px-3 py-1.5 rounded-lg bg-rose-900/80 border border-rose-400/60 text-rose-100 font-bold hover:bg-rose-800 whitespace-nowrap cursor-pointer">
+                        🧹 先清空上一場測驗表
+                    </button>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
                     <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
                         <label class="block text-gray-300 font-bold mb-1.5">🏫 施測年級與班級（鎖定防填錯）</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <select id="t-grade" onchange="updateTeacherGeneratedUrl()" class="px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                            <select id="t-grade" onchange="onTeacherSetupClassChange()" class="px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
                                 <option value="3">3 年級</option>
                                 <option value="4">4 年級</option>
                                 <option value="5" selected>5 年級</option>
@@ -1031,7 +1038,7 @@
                                 <option value="1">1 年級</option>
                                 <option value="2">2 年級</option>
                             </select>
-                            <select id="t-class" onchange="updateTeacherGeneratedUrl()" class="px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
+                            <select id="t-class" onchange="onTeacherSetupClassChange()" class="px-2.5 py-2 rounded bg-gray-900 border border-white/20 text-white font-bold">
                                 <option value="1" selected>1 班</option>
                                 <option value="2">2 班</option>
                                 <option value="3">3 班</option>
@@ -1110,7 +1117,7 @@
             <div id="t-panel-roster" class="hidden space-y-3.5">
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-white/5 p-3 rounded-xl border border-white/10 text-xs">
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="r-grade" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-yellow-500/40 text-yellow-300 font-bold">
+                        <select id="r-grade" onchange="onRosterClassChange()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-yellow-500/40 text-yellow-300 font-bold">
                             <option value="3">3 年級</option>
                             <option value="4">4 年級</option>
                             <option value="5" selected>5 年級</option>
@@ -1118,7 +1125,7 @@
                             <option value="1">1 年級</option>
                             <option value="2">2 年級</option>
                         </select>
-                        <select id="r-class" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-yellow-500/40 text-yellow-300 font-bold">
+                        <select id="r-class" onchange="onRosterClassChange()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-yellow-500/40 text-yellow-300 font-bold">
                             <option value="1" selected>1 班</option>
                             <option value="2">2 班</option>
                             <option value="3">3 班</option>
@@ -1128,13 +1135,14 @@
                             <option value="7">7 班</option>
                             <option value="8">8 班</option>
                         </select>
-                        <select id="r-today" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-white/20 text-cyan-200 font-bold">
-                            <option value="1" selected>📅 今日當堂測驗</option>
-                            <option value="0">📚 學期歷史最佳</option>
+                        <select id="r-today" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-emerald-400/50 text-emerald-200 font-bold">
+                            <option value="session" selected>📝 當次班級測驗表 (獨立計分)</option>
+                            <option value="1">📅 今日全部紀錄 (英雄榜)</option>
+                            <option value="0">📚 學期歷史最佳 (英雄榜)</option>
                         </select>
                         <select id="r-mode" onchange="loadClassRoster()" class="px-2.5 py-1.5 rounded bg-gray-900 border border-white/20 text-purple-200 font-bold">
-                            <option value="exam" selected>⏱️ 僅檢定考</option>
-                            <option value="all">🌟 全部模式</option>
+                            <option value="all" selected>🌟 全部測驗模式</option>
+                            <option value="exam">⏱️ 僅檢定考</option>
                         </select>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -1142,8 +1150,43 @@
                             🔄 立即同步
                         </button>
                         <button id="r-auto-btn" onclick="toggleRosterAutoRefresh()" class="px-3 py-1.5 rounded-lg bg-gray-800 border border-emerald-400/40 text-emerald-300 font-bold hover:bg-gray-700 cursor-pointer">
-                            📺 自動監考刷新 (10s)
+                            📺 自動監考 (10s)
                         </button>
+                        <button id="btn-open-clear-exam" onclick="openClearExamDialog()" class="px-3 py-1.5 rounded-lg bg-rose-950/90 border border-rose-500/60 text-rose-200 font-bold hover:bg-rose-900 cursor-pointer">
+                            🧹 清空當次測驗表
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cross-Class Residual Data Alert -->
+                <div id="r-other-class-warning" class="hidden px-4 py-2.5 rounded-xl bg-amber-950/70 border border-amber-400/60 text-amber-200 text-xs font-bold flex flex-wrap items-center justify-between gap-2"></div>
+
+                <!-- Inline Clear Current Exam Sheet Confirmation Box -->
+                <div id="clear-exam-dialog" class="hidden p-4 rounded-xl bg-rose-950/40 border-2 border-rose-500/60 space-y-3 text-xs">
+                    <div class="font-bold text-rose-200 text-sm">🧹 清空雲端「📝 班級成績測驗」分頁（準備新測驗）</div>
+                    <p class="text-gray-300 leading-relaxed">
+                        此操作只會重置試算表中的<strong>「📝 班級成績測驗」</strong>分頁以便記錄本堂課成績，歷史<strong>「英雄榜」與「📊 班級成績彙整」完全不會被刪除</strong>。
+                    </p>
+                    <div class="space-y-1.5 text-gray-200">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input id="clear-opt-prefill" type="checkbox" checked class="accent-emerald-400 w-4 h-4">
+                            <span>同步在試算表預先建立本班（<span id="clear-target-class-label" class="text-yellow-300 font-bold">5年1班</span>）<strong>01～35 號對齊空白列</strong>（缺考不跳號，方便整欄複製）</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input id="clear-opt-archive" type="checkbox" class="accent-amber-400 w-4 h-4">
+                            <span>清空前先將上一場測驗另存為「測驗備份_日期時間」新分頁</span>
+                        </label>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <input id="clear-teacher-pin" type="password" placeholder="請輸入教師通行碼"
+                               class="px-3 py-2 rounded-lg bg-gray-900 border border-rose-400/60 text-white text-xs font-mono w-56 focus:outline-none focus:border-yellow-400">
+                        <button id="btn-confirm-clear-exam" onclick="confirmClearExamSheet()" class="rpg-btn bg-rose-600 border-rose-900 px-4 py-2 text-white font-bold rounded-lg text-xs">
+                            ✅ 確認清空並開新場次
+                        </button>
+                        <button onclick="closeClearExamDialog()" class="px-4 py-2 rounded-lg bg-gray-800 border border-white/15 text-gray-300 font-bold text-xs cursor-pointer">
+                            取消
+                        </button>
+                        <span id="clear-exam-status" class="text-xs font-bold text-amber-300"></span>
                     </div>
                 </div>
 
@@ -1173,11 +1216,13 @@
 
     <script>
         // --- Version & Configuration ---
-        const GAME_VERSION = "V4.0 PRO";
+        const GAME_VERSION = "V4.1 PRO";
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmHfUWmFdiZK1GO5M48KC9vbuaj6khsIQNwzY6Ny0XIZcOUyr68vkUPHTv4nq2oE2S/exec';
         const LOCAL_RANK_KEY = 'xining_guardian_ranks';
+        const LOCAL_SESSION_KEY = 'xining_guardian_current_exam_session';
         const PROFILE_KEY = 'xining_guardian_profile';
         const EXAM_DURATION_MS = 180000; // Default 3 Minutes Standardized Classroom Exam
+        let currentExamSessionSeq = 1;
         document.getElementById('version-display').innerText = GAME_VERSION;
 
         // --- Hero Classes & Blind Master Mode ---
@@ -4357,6 +4402,12 @@
                 if (safeList.length > 50) safeList.length = 50;
                 localStorage.setItem(LOCAL_RANK_KEY, JSON.stringify(safeList));
             } catch (e) {}
+            try {
+                const sess = JSON.parse(localStorage.getItem(LOCAL_SESSION_KEY) || '[]');
+                const safeSess = Array.isArray(sess) ? sess : [];
+                safeSess.push(entry);
+                localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(safeSess));
+            } catch (e) {}
         }
 
         async function fetchLeaderboard(mode = 'all', grade = 'all') {
@@ -4729,9 +4780,11 @@
             const maxRaw = parseInt(params.get('max') || '0', 10);
             const maxAttempts = (!isNaN(maxRaw) && maxRaw >= 0 && maxRaw <= 5) ? maxRaw : 0;
             const noPause = params.get('nopause') !== '0';
+            const sid = params.get('sid') || '1';
             return {
                 active: true,
                 fromUrl: true,
+                sid,
                 grade: ['1', '2', '3', '4', '5', '6'].includes(g) ? g : '',
                 classNo: ['1', '2', '3', '4', '5', '6', '7', '8'].includes(c) ? c : '',
                 durationSec,
@@ -4756,7 +4809,8 @@
 
         function getExamAttemptStorageKey(cfg, grade, classNo, seatPad) {
             const today = getTaipeiDateYMD();
-            return `xining_exam_att_${today}_${grade}_${classNo}_${cfg.durationSec}_${cfg.scope}_${seatPad}`;
+            const sid = (cfg && cfg.sid) ? cfg.sid : String(currentExamSessionSeq || 1);
+            return `xining_exam_att_${today}_s${sid}_${grade}_${classNo}_${cfg.durationSec}_${cfg.scope}_${seatPad}`;
         }
 
         function getManagedExamUsedAttempts(cfg, grade, classNo, seatPad) {
@@ -4968,6 +5022,7 @@
             return {
                 active: true,
                 fromUrl: false,
+                sid: String(currentExamSessionSeq || 1),
                 grade: document.getElementById('t-grade').value,
                 classNo: document.getElementById('t-class').value,
                 durationSec: parseInt(document.getElementById('t-sec').value, 10) || 180,
@@ -4980,6 +5035,27 @@
                 studentSeat: '',
                 studentName: ''
             };
+        }
+
+        function onTeacherSetupClassChange() {
+            const tg = document.getElementById('t-grade');
+            const tc = document.getElementById('t-class');
+            const rg = document.getElementById('r-grade');
+            const rc = document.getElementById('r-class');
+            if (tg && rg) rg.value = tg.value;
+            if (tc && rc) rc.value = tc.value;
+            updateTeacherGeneratedUrl();
+        }
+
+        function onRosterClassChange() {
+            const tg = document.getElementById('t-grade');
+            const tc = document.getElementById('t-class');
+            const rg = document.getElementById('r-grade');
+            const rc = document.getElementById('r-class');
+            if (rg && tg) tg.value = rg.value;
+            if (rc && tc) tc.value = rc.value;
+            updateTeacherGeneratedUrl();
+            loadClassRoster();
         }
 
         function updateTeacherGeneratedUrl() {
@@ -4997,14 +5073,14 @@
                 scope: cfg.scope,
                 blind: cfg.blind ? '1' : '0',
                 max: String(cfg.maxAttempts),
-                nopause: cfg.noPause ? '1' : '0'
+                nopause: cfg.noPause ? '1' : '0',
+                sid: String(currentExamSessionSeq || 1)
             });
             urlInp.value = `${base}?${qs.toString()}`;
-            // Sync roster dropdown defaults to match teacher's selected class
             const rg = document.getElementById('r-grade');
             const rc = document.getElementById('r-class');
-            if (rg) rg.value = cfg.grade;
-            if (rc) rc.value = cfg.classNo;
+            const lbl = document.getElementById('clear-target-class-label');
+            if (lbl && rg && rc) lbl.innerText = `${rg.value}年${rc.value}班`;
         }
 
         async function copyTeacherExamUrl() {
@@ -5035,18 +5111,134 @@
             updatePauseButtonUI();
         }
 
-        function buildLocalRosterFallback(gradeClass, modeFilter, onlyToday) {
+        function openClearExamDialog() {
+            const dlg = document.getElementById('clear-exam-dialog');
+            if (!dlg) return;
+            const g = document.getElementById('r-grade').value;
+            const c = document.getElementById('r-class').value;
+            const lbl = document.getElementById('clear-target-class-label');
+            if (lbl) lbl.innerText = `${g}年${c}班`;
+            const st = document.getElementById('clear-exam-status');
+            if (st) st.innerText = '';
+            const pinInp = document.getElementById('clear-teacher-pin');
+            if (pinInp) {
+                try {
+                    const cachedPin = sessionStorage.getItem('xining_teacher_pin') || '';
+                    if (cachedPin) pinInp.value = cachedPin;
+                } catch (e) {}
+            }
+            dlg.classList.remove('hidden');
+            if (pinInp && !pinInp.value) pinInp.focus();
+        }
+
+        function closeClearExamDialog() {
+            const dlg = document.getElementById('clear-exam-dialog');
+            if (dlg) dlg.classList.add('hidden');
+            const st = document.getElementById('clear-exam-status');
+            if (st) st.innerText = '';
+        }
+
+        async function confirmClearExamSheet() {
+            const pinInp = document.getElementById('clear-teacher-pin');
+            const prefillChk = document.getElementById('clear-opt-prefill');
+            const archiveChk = document.getElementById('clear-opt-archive');
+            const btn = document.getElementById('btn-confirm-clear-exam');
+            const st = document.getElementById('clear-exam-status');
+            const g = document.getElementById('r-grade').value;
+            const c = document.getElementById('r-class').value;
+            const gradeClass = `${g}年${c}班`;
+
+            const pin = pinInp ? pinInp.value.trim() : '';
+            if (!pin) {
+                if (st) {
+                    st.innerText = '⚠️ 請先輸入教師通行碼！';
+                    st.className = 'text-xs font-bold text-amber-300';
+                }
+                if (pinInp) pinInp.focus();
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = '清空中...';
+            }
+            if (st) {
+                st.innerText = '⏳ 正在清空雲端「📝 班級成績測驗」分頁...';
+                st.className = 'text-xs font-bold text-cyan-300';
+            }
+
+            try {
+                const res = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    redirect: 'follow',
+                    body: JSON.stringify({
+                        action: 'clear_exam_sheet',
+                        pin: pin,
+                        prefillClass: (prefillChk && prefillChk.checked) ? gradeClass : '',
+                        archiveFirst: Boolean(archiveChk && archiveChk.checked)
+                    })
+                });
+                const data = await res.json();
+                if (!data || data.ok === false) {
+                    if (st) {
+                        st.innerText = `❌ ${data && data.error ? data.error : '清空失敗'}`;
+                        st.className = 'text-xs font-bold text-red-400';
+                    }
+                    return;
+                }
+
+                try {
+                    sessionStorage.setItem('xining_teacher_pin', pin);
+                    localStorage.removeItem(LOCAL_SESSION_KEY);
+                } catch (e) {}
+
+                if (data.sessionSeq) {
+                    currentExamSessionSeq = Number(data.sessionSeq) || (currentExamSessionSeq + 1);
+                } else {
+                    currentExamSessionSeq++;
+                }
+                updateTeacherGeneratedUrl();
+                document.getElementById('r-today').value = 'session';
+                closeClearExamDialog();
+                await loadClassRoster();
+
+                const expSt = document.getElementById('r-export-status');
+                if (expSt) {
+                    const archMsg = data.archivedTab ? `（已先備份至「${data.archivedTab}」）` : '';
+                    const preMsg = data.prefilledClass ? `並預建 ${data.prefilledClass} 01~35 號座號列` : '';
+                    expSt.innerText = `✅ 已清空「📝 班級成績測驗」${preMsg}${archMsg}！新場次編號 #${currentExamSessionSeq}`;
+                }
+            } catch (e) {
+                if (st) {
+                    st.innerText = '❌ 雲端連線失敗，請檢查網路或直接在試算表選單清空。';
+                    st.className = 'text-xs font-bold text-red-400';
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = '✅ 確認清空並開新場次';
+                }
+            }
+        }
+
+        function buildLocalRosterFallback(gradeClass, modeFilter, sourceVal) {
             const today = getTaipeiDateYMD();
             const seats = {};
+            const classesInSession = {};
             const gradeDigit = (gradeClass.match(/^(\d)年/) || [])[1] || '5';
+            const storageKey = sourceVal === 'session' ? LOCAL_SESSION_KEY : LOCAL_RANK_KEY;
             try {
-                const list = JSON.parse(localStorage.getItem(LOCAL_RANK_KEY) || '[]');
+                const list = JSON.parse(localStorage.getItem(storageKey) || '[]');
                 if (Array.isArray(list)) {
                     list.forEach(r => {
+                        if (r.gradeClass && r.seatNo && r.seatNo !== '-') {
+                            classesInSession[r.gradeClass] = (classesInSession[r.gradeClass] || 0) + 1;
+                        }
                         if (r.gradeClass !== gradeClass) return;
                         if (!r.seatNo || r.seatNo === '-') return;
                         if (modeFilter && modeFilter !== 'all' && r.mode !== modeFilter) return;
-                        if (onlyToday && r.date && r.date !== today) return;
+                        if (sourceVal === '1' && r.date && r.date !== today) return;
                         const seatKey = String(r.seatNo).padStart(2, '0').slice(-2);
                         const isVic = String(r.stageProgress || '').includes('全破') || r.mode === 'exam';
                         const sug = calcSchoolGradeScore(r.wpm || 0, r.accuracy || 0, gradeDigit, r.mode, isVic, 0).score100;
@@ -5073,39 +5265,70 @@
                     });
                 }
             } catch (e) {}
-            return { seats, fromCloud: false };
+            return { seats, classesInSession, fromCloud: false };
         }
 
-        async function fetchClassRoster(gradeClass, modeFilter, onlyToday) {
+        async function fetchClassRoster(gradeClass, modeFilter, sourceVal) {
             if (!GOOGLE_SCRIPT_URL) {
-                return buildLocalRosterFallback(gradeClass, modeFilter, onlyToday);
+                return buildLocalRosterFallback(gradeClass, modeFilter, sourceVal);
             }
             try {
                 const sep = GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?';
-                const url = `${GOOGLE_SCRIPT_URL}${sep}action=roster&gradeClass=${encodeURIComponent(gradeClass)}&mode=${encodeURIComponent(modeFilter)}&onlyToday=${onlyToday ? '1' : '0'}`;
+                const extra = sourceVal === 'session'
+                    ? 'source=session'
+                    : `onlyToday=${sourceVal === '1' ? '1' : '0'}`;
+                const url = `${GOOGLE_SCRIPT_URL}${sep}action=roster&gradeClass=${encodeURIComponent(gradeClass)}&mode=${encodeURIComponent(modeFilter)}&${extra}`;
                 const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (!data || !data.seats || typeof data.seats !== 'object') throw new Error('Invalid roster payload');
-                return { seats: data.seats, fromCloud: true };
+                if (data.sessionSeq) {
+                    currentExamSessionSeq = Number(data.sessionSeq) || currentExamSessionSeq;
+                    updateTeacherGeneratedUrl();
+                }
+                return {
+                    seats: data.seats,
+                    classesInSession: data.classesInSession || {},
+                    fromCloud: true
+                };
             } catch (e) {
-                return buildLocalRosterFallback(gradeClass, modeFilter, onlyToday);
+                return buildLocalRosterFallback(gradeClass, modeFilter, sourceVal);
             }
         }
 
         async function loadClassRoster() {
             const g = document.getElementById('r-grade').value;
             const c = document.getElementById('r-class').value;
-            const onlyToday = document.getElementById('r-today').value === '1';
-            const modeFilter = document.getElementById('r-mode').value || 'exam';
+            const sourceVal = document.getElementById('r-today').value;
+            const modeFilter = document.getElementById('r-mode').value || 'all';
             const gradeClass = `${g}年${c}班`;
+            const lbl = document.getElementById('clear-target-class-label');
+            if (lbl) lbl.innerText = gradeClass;
             const grid = document.getElementById('roster-grid');
             const summaryBar = document.getElementById('r-summary-bar');
-            const expStatus = document.getElementById('r-export-status');
-            if (expStatus) expStatus.innerText = '';
+            const warnBar = document.getElementById('r-other-class-warning');
 
-            const { seats, fromCloud } = await fetchClassRoster(gradeClass, modeFilter, onlyToday);
-            lastLoadedRoster = { gradeClass, seats, modeFilter, onlyToday, fromCloud };
+            const { seats, classesInSession, fromCloud } = await fetchClassRoster(gradeClass, modeFilter, sourceVal);
+            lastLoadedRoster = { gradeClass, seats, modeFilter, sourceVal, fromCloud };
+
+            if (warnBar) {
+                const otherClasses = Object.entries(classesInSession || {})
+                    .filter(([clsName, cnt]) => clsName && clsName !== gradeClass && cnt > 0)
+                    .map(([clsName, cnt]) => `${clsName} (${cnt}人)`);
+                if (sourceVal === 'session' && otherClasses.length > 0) {
+                    warnBar.innerHTML = '';
+                    const msgSpan = document.createElement('span');
+                    msgSpan.textContent = `⚠️ 注意：「📝 班級成績測驗」分頁內目前還有其他班級的紀錄【${otherClasses.join('、')}】！開考前建議先清空以免混在一起。`;
+                    const clrBtn = document.createElement('button');
+                    clrBtn.className = 'px-2.5 py-1 rounded bg-rose-700 text-white text-xs font-bold hover:bg-rose-600 cursor-pointer';
+                    clrBtn.textContent = '🧹 立即清空';
+                    clrBtn.onclick = openClearExamDialog;
+                    warnBar.append(msgSpan, clrBtn);
+                    warnBar.classList.remove('hidden');
+                } else {
+                    warnBar.classList.add('hidden');
+                }
+            }
 
             if (!grid) return;
             grid.innerHTML = '';
