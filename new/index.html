@@ -2768,7 +2768,7 @@
         }
 
         function spawnWordChest(stage) {
-            if (gameState.wordChest || gameState.boss || gameState.stageClearing) return;
+            if (gameState.mode === 'exam' || gameState.wordChest || gameState.boss || gameState.stageClearing) return;
             const item = pickVocabItem(stage);
             const x = Math.random() * (canvas.width - 220) + 110;
             gameState.wordChest = {
@@ -2824,7 +2824,7 @@
             });
 
             gameState.normalSpawnCount = (gameState.normalSpawnCount || 0) + 1;
-            if (gameState.normalSpawnCount % 8 === 0 && !gameState.wordChest && !gameState.boss) {
+            if (gameState.mode !== 'exam' && gameState.normalSpawnCount % 8 === 0 && !gameState.wordChest && !gameState.boss) {
                 spawnWordChest(stage);
             }
         }
