@@ -2601,13 +2601,7 @@
                         victory();
                         return;
                     }
-                    const examSpawnRate = Math.max(460, stage.spawnRate - Math.min(340, gameState.killsInStage * 4));
-                    const examSpeedMod = 1 + Math.min(0.45, Math.floor(gameState.killsInStage / 20) * 0.05);
-                    gameState.spawnTimer -= dt;
-                    if (gameState.spawnTimer <= 0) {
-                        spawnEnemy(stage, examSpeedMod);
-                        gameState.spawnTimer = examSpawnRate;
-                    }
+                    ensureExamTargets(stage);
                     updateHUD();
                 } else if (stage.isInfinite) {
                     const killsPerBoss = 30;
@@ -2670,6 +2664,9 @@
 
                     // Reach threshold
                     if (e.y > canvas.height - 70) {
+                        if (gameState.mode === 'exam') {
+                            gameState.totalKeystrokes++;
+                        }
                         if (gameState.keyStats[e.char]) {
                             gameState.keyStats[e.char].misses++;
                         }
@@ -2677,6 +2674,9 @@
                         takeDamage(12);
                         gameState.enemies.splice(i, 1);
                         shakeScreen();
+                        if (gameState.mode === 'exam') {
+                            ensureExamTargets(stage);
+                        }
                         if (gameState.status !== 'PLAYING') return;
                     }
                 }
@@ -2800,10 +2800,36 @@
             updateHUD();
         }
 
-        function spawnEnemy(stage, speedMod = 1.0) {
+        const EXAM_TARGET_COUNT = 4;
+
+        function ensureExamTargets(stage) {
+            if (!stage || !stage.isExam || gameState.mode !== 'exam' || gameState.stageClearing) return;
+            let alive = gameState.enemies.filter(e => !e.isDying);
+            let safety = 0;
+            while (alive.length < EXAM_TARGET_COUNT && safety < EXAM_TARGET_COUNT) {
+                const staggerY = alive.length === 0 ? -30 : (-35 - safety * 55);
+                spawnEnemy(stage, 0.88, staggerY);
+                alive = gameState.enemies.filter(e => !e.isDying);
+                safety++;
+            }
+        }
+
+        function spawnEnemy(stage, speedMod = 1.0, startY = -40) {
             const char = pickEnemyChar(stage);
-            const x = Math.random() * (canvas.width - 120) + 60;
-            const speed = (stage.enemySpeedBase + (Math.random() * 0.4)) * gameState.speedMult * speedMod;
+            const margin = 70;
+            const span = Math.max(120, canvas.width - margin * 2);
+            let x = Math.random() * span + margin;
+            const activeEnemies = gameState.enemies.filter(e => !e.isDying);
+            if (activeEnemies.length > 0) {
+                for (let attempt = 0; attempt < 8; attempt++) {
+                    const cand = Math.random() * span + margin;
+                    if (activeEnemies.every(e => Math.abs(e.x - cand) >= 90 || Math.abs(e.y - startY) >= 85)) {
+                        x = cand;
+                        break;
+                    }
+                }
+            }
+            const speed = (stage.enemySpeedBase + (Math.random() * 0.35)) * gameState.speedMult * speedMod;
             
             let rune = null;
             if (gameState.mode !== 'exam' && Math.random() < (gameState.runeChance || 0.12)) {
@@ -2814,7 +2840,7 @@
             gameState.enemies.push({
                 char: char,
                 x: x,
-                y: -40,
+                y: startY,
                 speed: speed,
                 customSpeed: speed,
                 isDying: false,
@@ -3176,13 +3202,19 @@
                         gameState.hp = Math.min(gameState.maxHp, gameState.hp + 2);
                     }
                     playSound('anchor_chime');
-                    createFloatingText(enemy.x, enemy.y - 25, gameState.anchorHeal ? "⚓ 食指共鳴! +HP" : "⚓ 食指錨定! +50", "#facc15", 20);
+                    const anchorMsg = gameState.mode === 'exam'
+                        ? "⚓ F / J 定位！"
+                        : (gameState.anchorHeal ? "⚓ 食指共鳴! +HP" : "⚓ 食指錨定! +50");
+                    createFloatingText(enemy.x, enemy.y - 25, anchorMsg, "#facc15", 20);
                 } else {
                     playSound('shoot', { combo: gameState.combo });
                 }
 
                 gameState.score += earnedScore;
                 gameState.killsInStage++;
+                if (gameState.mode === 'exam') {
+                    ensureExamTargets(LEVELS[gameState.currentStageIdx]);
+                }
                 updateHUD();
             } else if (!isCheatEntryInProgress(inputHistory)) {
                 registerMistake(key);
@@ -3270,7 +3302,7 @@
             if (gameState.mode === 'exam') {
                 gameState.score = Math.max(0, gameState.score - 25);
                 playSound('miss');
-                createFloatingText(canvas.width/2, canvas.height/2 + 120, "失誤 -25", "#ef4444", 24, true);
+                createFloatingText(canvas.width/2, canvas.height/2 + 120, "失誤！", "#ef4444", 24, true);
                 updateHUD();
                 return;
             }
@@ -3304,7 +3336,7 @@
                         document.getElementById('combo-badge').classList.add('hidden');
                     }
                     playSound('damage');
-                    createFloatingText(canvas.width/2, canvas.height/2 + 60, "漏擊扣分 -60", "#f87171", 22, true);
+                    createFloatingText(canvas.width/2, canvas.height/2 + 60, "漏擊！", "#f87171", 22, true);
                     updateHUD();
                 }
                 return;
