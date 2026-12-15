@@ -614,7 +614,7 @@
 
             <!-- Score -->
             <div class="text-right w-1/3">
-                <div class="text-blue-400 pixel-font text-xs md:text-sm">SCORE</div>
+                <div id="score-label" class="text-blue-400 pixel-font text-xs md:text-sm">SCORE</div>
                 <div id="score-display" class="text-3xl md:text-4xl font-bold pixel-font text-white drop-shadow-md">0</div>
             </div>
         </div>
@@ -734,8 +734,8 @@
                 <span id="rank-badge" class="pixel-font text-xl font-black text-yellow-300">S 級 • 傳奇校園守護者</span>
             </div>
 
-            <!-- Stats Grid (5 Columns with Grade-Calibrated 100-pt Score) -->
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5 text-left">
+            <!-- Stats Grid (5 Columns with Grade-Calibrated 100-pt Score; 4 Columns in Exam Mode) -->
+            <div id="report-stats-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5 text-left">
                 <div class="bg-white/5 p-3.5 rounded-xl border border-white/10 text-center">
                     <div class="text-xs text-gray-400 mb-1">⌨️ 打字速度</div>
                     <div id="stat-wpm" class="text-2xl font-black pixel-font text-yellow-400">38</div>
@@ -751,13 +751,13 @@
                     <div id="stat-combo" class="text-2xl font-black pixel-font text-cyan-400">45</div>
                     <div class="text-[10px] text-gray-500">Max Combo</div>
                 </div>
-                <div class="bg-white/5 p-3.5 rounded-xl border border-white/10 text-center">
+                <div id="stat-score-card" class="bg-white/5 p-3.5 rounded-xl border border-white/10 text-center">
                     <div class="text-xs text-gray-400 mb-1">🏆 最終總分</div>
                     <div id="stat-score" class="text-lg font-black pixel-font text-purple-400">9500</div>
                     <div class="text-[10px] text-gray-500">Score</div>
                 </div>
                 <div class="col-span-2 sm:col-span-1 bg-emerald-950/30 p-3.5 rounded-xl border border-emerald-400/40 text-center">
-                    <div class="text-xs text-emerald-300 font-bold mb-1">💯 建議評分</div>
+                    <div id="stat-school-grade-label" class="text-xs text-emerald-300 font-bold mb-1">💯 建議評分</div>
                     <div id="stat-school-grade" class="text-2xl font-black pixel-font text-emerald-400">95</div>
                     <div id="stat-grade-standard" class="text-[10px] text-emerald-200/80">高年級標準</div>
                 </div>
@@ -3930,7 +3930,41 @@
                 }
             }
             
-            document.getElementById('score-display').innerText = gameState.score;
+            const scoreLabelEl = document.getElementById('score-label');
+            const scoreDisplayEl = document.getElementById('score-display');
+            if (gameState.mode === 'exam') {
+                const elapsedMs = Math.max(5000, (gameState.examDurationMs || EXAM_DURATION_MS) - (gameState.examRemainingMs || 0));
+                const liveAcc = gameState.totalKeystrokes > 0
+                    ? Math.min(100, Math.round((gameState.correctKeystrokes / gameState.totalKeystrokes) * 100))
+                    : 0;
+                const liveWpm = Math.round((gameState.correctKeystrokes / 5) / (elapsedMs / 60000));
+                let liveGrade = '';
+                if (gameState.isManagedExam && managedExamConfig && managedExamConfig.studentGrade) {
+                    liveGrade = managedExamConfig.studentGrade;
+                } else {
+                    try {
+                        liveGrade = (JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {}).grade || '';
+                    } catch (e) {}
+                }
+                const liveEval = calcSchoolGradeScore(liveWpm, liveAcc, liveGrade, 'exam', false, 0);
+                if (scoreLabelEl) {
+                    scoreLabelEl.innerText = '💯 即時成績';
+                    scoreLabelEl.className = 'text-emerald-300 pixel-font text-xs md:text-sm font-bold';
+                }
+                if (scoreDisplayEl) {
+                    scoreDisplayEl.innerText = `${liveEval.score100} 分`;
+                    scoreDisplayEl.className = 'text-3xl md:text-4xl font-bold pixel-font text-emerald-300 drop-shadow-md';
+                }
+            } else {
+                if (scoreLabelEl) {
+                    scoreLabelEl.innerText = 'SCORE';
+                    scoreLabelEl.className = 'text-blue-400 pixel-font text-xs md:text-sm';
+                }
+                if (scoreDisplayEl) {
+                    scoreDisplayEl.innerText = gameState.score;
+                    scoreDisplayEl.className = 'text-3xl md:text-4xl font-bold pixel-font text-white drop-shadow-md';
+                }
+            }
         }
 
         function updateBossHUD() {
@@ -4012,7 +4046,20 @@
                 standardLabel = '中年級 24 WPM 標準';
             }
             const netWpm = wpm * (accuracy / 100);
-            const basePts = (mode === 'exam' || isVictory) ? 50 : (36 + Math.min(12, (currentStageIdx || 0) * 4));
+            if (mode === 'exam') {
+                if (wpm <= 0 || accuracy <= 0) {
+                    return { score100: 0, standardLabel, targetWpm };
+                }
+                const speedPts = Math.min(70, Math.round((netWpm / targetWpm) * 70));
+                const participation = Math.min(1, netWpm / (targetWpm * 0.25));
+                const accPts = Math.round((accuracy / 100) * 30 * participation);
+                let score100 = Math.min(100, Math.max(0, speedPts + accPts));
+                if (accuracy < 65) {
+                    score100 = Math.min(score100, 68);
+                }
+                return { score100, standardLabel, targetWpm };
+            }
+            const basePts = isVictory ? 50 : (36 + Math.min(12, (currentStageIdx || 0) * 4));
             const accPts = accuracy >= 50
                 ? Math.round(((accuracy - 50) / 50) * 25)
                 : Math.round((accuracy / 50) * 10);
@@ -4132,7 +4179,7 @@
             if (gameState.mode === 'exam') {
                 titleEl.innerText = "EXAM COMPLETE!";
                 titleEl.className = "text-3xl md:text-5xl font-black pixel-font text-purple-300 mb-3 drop-shadow-md";
-                subtitleEl.innerText = `${examMinLabel} 分鐘標準英打檢定完成！以下為你的指法熱力診斷與電腦課建議評分：`;
+                subtitleEl.innerText = `${examMinLabel} 分鐘標準英打檢定完成！以下為你的指法熱力診斷與電腦課實際測驗成績：`;
             } else if (isVictory) {
                 titleEl.innerText = "LEGENDARY!";
                 titleEl.className = "text-4xl md:text-5xl font-black pixel-font text-yellow-400 mb-3 drop-shadow-md";
@@ -4145,7 +4192,7 @@
 
             const accuracy = gameState.totalKeystrokes > 0 
                 ? Math.min(100, Math.round((gameState.correctKeystrokes / gameState.totalKeystrokes) * 100)) 
-                : 100;
+                : (gameState.mode === 'exam' ? 0 : 100);
             const wpm = Math.round((gameState.correctKeystrokes / 5) / durationMin);
 
             let rank = 'C 級 • 初階學徒';
@@ -4165,6 +4212,19 @@
             document.getElementById('stat-acc').innerText = `${accuracy}%`;
             document.getElementById('stat-combo').innerText = gameState.maxCombo;
             document.getElementById('stat-score').innerText = gameState.score;
+
+            const isExamReport = gameState.mode === 'exam';
+            const statsGridEl = document.getElementById('report-stats-grid');
+            const scoreCardEl = document.getElementById('stat-score-card');
+            const schoolGradeLabelEl = document.getElementById('stat-school-grade-label');
+            if (scoreCardEl) scoreCardEl.classList.toggle('hidden', isExamReport);
+            if (statsGridEl) {
+                statsGridEl.classList.toggle('sm:grid-cols-4', isExamReport);
+                statsGridEl.classList.toggle('sm:grid-cols-5', !isExamReport);
+            }
+            if (schoolGradeLabelEl) {
+                schoolGradeLabelEl.innerText = isExamReport ? '💯 測驗成績' : '💯 建議評分';
+            }
             
             document.getElementById('stat-total-keys').innerText = `${gameState.totalKeystrokes} 次 (耗時 ${durationSec} 秒)`;
             document.getElementById('stat-hits-misses').innerText = `${gameState.correctKeystrokes} 次命中 / ${gameState.mistakeKeystrokes} 次失誤`;
@@ -4572,7 +4632,7 @@
                 submitStatus.classList.remove('hidden');
                 if (autoFromExam) {
                     submitStatus.innerText = cloudOk
-                        ? `✅ 已自動交卷成功！${gradeClass} ${seatNo}號 ${name} 的成績（建議評分 ${lastReportStats.schoolScore} 分）已寫入雲端成績單！`
+                        ? `✅ 已自動交卷成功！${gradeClass} ${seatNo}號 ${name} 的成績（測驗成績 ${lastReportStats.schoolScore} 分）已寫入雲端成績單！`
                         : '⚠️ 雲端暫時離線，成績已先備份於本機，請點擊「🔄 重新上傳」補交！';
                     submitStatus.className = cloudOk
                         ? 'text-xs text-emerald-400 mt-2.5 font-bold bg-emerald-950/60 py-1.5 px-3 rounded border border-emerald-500/40'
