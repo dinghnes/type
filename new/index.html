@@ -4518,9 +4518,20 @@
             container.classList.remove('hidden');
             container.classList.add('flex');
 
-            // 0-Second Automatic Submission for Managed Classroom Exam!
-            if (gameState.isManagedExam && !gameState.usedCheat) {
-                submitScore({ autoFromExam: true });
+            // 0-Second Automatic Submission for Managed Classroom Exam (or Exam with saved profile)!
+            if (gameState.mode === 'exam' && !gameState.usedCheat) {
+                const hasSavedIdentity = Boolean(
+                    gradeEl && gradeEl.value &&
+                    (gradeEl.value === 'guest' || (classEl && classEl.value && seatEl && seatEl.value)) &&
+                    nameInput && nameInput.value.trim()
+                );
+                if (gameState.isManagedExam || hasSavedIdentity) {
+                    submitScore({ autoFromExam: true });
+                } else if (submitStatus) {
+                    submitStatus.classList.remove('hidden');
+                    submitStatus.innerText = '💡 首次測驗請填寫班級座號並點「上傳」；下次起時間到將自動交卷！';
+                    submitStatus.className = 'text-[11px] text-amber-300 mt-2 font-bold';
+                }
             }
         }
 
