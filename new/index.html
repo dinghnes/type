@@ -1437,7 +1437,12 @@
             let primaryChar = null;
             let hintPrefix = '🎯 目標';
 
-            if (gameState.bossFireball) {
+            if (gameState.mode === 'exam' && gameState.examQueue && gameState.examQueue.length > 0) {
+                primaryChar = gameState.examQueue[0];
+                hintPrefix = '🎯 目前按鍵';
+                const exEl = document.getElementById(`kb-key-${primaryChar}`);
+                if (exEl) exEl.classList.add('key-target');
+            } else if (gameState.bossFireball) {
                 const fbChar = gameState.bossFireball.word[gameState.bossFireball.typedIndex];
                 if (fbChar) {
                     primaryChar = fbChar;
@@ -1980,6 +1985,9 @@
         }
 
         function getPrimaryTargetChar() {
+            if (gameState.mode === 'exam' && gameState.examQueue && gameState.examQueue.length > 0) {
+                return gameState.examQueue[0];
+            }
             if (gameState.bossFireball && gameState.bossFireball.word[gameState.bossFireball.typedIndex]) {
                 return gameState.bossFireball.word[gameState.bossFireball.typedIndex];
             }
@@ -2044,6 +2052,8 @@
             currentStageIdx: 0,
             score: 0,
             enemies: [],
+            examQueue: [],
+            examMistakeFlash: 0,
             particles: [],
             projectiles: [],
             wordChest: null,
@@ -2360,6 +2370,8 @@
                 currentStageIdx: 0,
                 score: 0,
                 enemies: [],
+                examQueue: [],
+                examMistakeFlash: 0,
                 particles: [],
                 projectiles: [],
                 wordChest: null,
@@ -2447,6 +2459,8 @@
             gameState.killsInStage = 0;
             gameState.stageClearing = false;
             gameState.enemies = [];
+            gameState.examQueue = [];
+            gameState.examMistakeFlash = 0;
             gameState.projectiles = [];
             gameState.wordChest = null;
             gameState.boss = null;
@@ -2600,6 +2614,9 @@
                         updateHUD();
                         victory();
                         return;
+                    }
+                    if (gameState.examMistakeFlash > 0) {
+                        gameState.examMistakeFlash = Math.max(0, gameState.examMistakeFlash - dt);
                     }
                     ensureExamTargets(stage);
                     updateHUD();
@@ -2800,17 +2817,27 @@
             updateHUD();
         }
 
-        const EXAM_TARGET_COUNT = 4;
+        const EXAM_SEQUENCE_LEN = 12;
+
+        function getExamSequenceLayout() {
+            const tileW = Math.min(56, Math.max(38, Math.floor((canvas.width - 140) / EXAM_SEQUENCE_LEN)));
+            const gap = 8;
+            const totalW = EXAM_SEQUENCE_LEN * tileW + (EXAM_SEQUENCE_LEN - 1) * gap;
+            const startX = Math.round((canvas.width - totalW) / 2);
+            const barY = Math.round(canvas.height * 0.42);
+            return { tileW, gap, totalW, startX, barY };
+        }
 
         function ensureExamTargets(stage) {
             if (!stage || !stage.isExam || gameState.mode !== 'exam' || gameState.stageClearing) return;
-            let alive = gameState.enemies.filter(e => !e.isDying);
-            let safety = 0;
-            while (alive.length < EXAM_TARGET_COUNT && safety < EXAM_TARGET_COUNT) {
-                const staggerY = alive.length === 0 ? -30 : (-35 - safety * 55);
-                spawnEnemy(stage, 0.88, staggerY);
-                alive = gameState.enemies.filter(e => !e.isDying);
-                safety++;
+            if (!Array.isArray(gameState.examQueue)) gameState.examQueue = [];
+            while (gameState.examQueue.length < EXAM_SEQUENCE_LEN) {
+                let ch = pickEnemyChar(stage);
+                const len = gameState.examQueue.length;
+                if (len >= 2 && ch === gameState.examQueue[len - 1] && ch === gameState.examQueue[len - 2]) {
+                    ch = pickEnemyChar(stage);
+                }
+                gameState.examQueue.push(ch);
             }
         }
 
@@ -2972,6 +2999,8 @@
                     const char = part.word[part.typedIndex];
                     if (char) executeKey(char);
                 }
+            } else if (gameState.mode === 'exam' && gameState.examQueue && gameState.examQueue.length > 0) {
+                executeKey(gameState.examQueue[0]);
             } else if (gameState.enemies.length > 0) {
                 let targetChar = null;
                 let maxY = -1000;
@@ -3144,6 +3173,35 @@
                     updateBossHUD();
                 } else if (!isCheatEntryInProgress(inputHistory)) {
                     registerMistake(key, "MISS -1");
+                }
+                return;
+            }
+
+            if (gameState.mode === 'exam') {
+                const examStage = LEVELS[gameState.currentStageIdx];
+                ensureExamTargets(examStage);
+                const expectedChar = gameState.examQueue[0];
+                if (expectedChar && key === expectedChar) {
+                    registerCorrectHit(key);
+                    highlightGuideKey(key, true);
+                    const layout = getExamSequenceLayout();
+                    const hitX = layout.startX + layout.tileW / 2;
+                    const hitY = layout.barY;
+                    shootProjectile(hitX, hitY, gameState.feverActive ? '#facc15' : getKeyColor(key));
+                    if (isAnchorKey(key)) {
+                        playSound('anchor_chime');
+                        createFloatingText(hitX, hitY - 52, "⚓ F / J 定位！", "#facc15", 18);
+                    } else {
+                        playSound('shoot', { combo: gameState.combo });
+                    }
+                    gameState.examMistakeFlash = 0;
+                    gameState.examQueue.shift();
+                    ensureExamTargets(examStage);
+                    gameState.killsInStage++;
+                    updateHUD();
+                } else if (!isCheatEntryInProgress(inputHistory)) {
+                    gameState.examMistakeFlash = 240;
+                    registerMistake(key, null, expectedChar);
                 }
                 return;
             }
@@ -3772,6 +3830,70 @@
                 ctx.restore();
             }
 
+            // Exam Horizontal Typing Sequence Strip
+            if (gameState.mode === 'exam' && gameState.examQueue && gameState.examQueue.length > 0) {
+                const { tileW, gap, totalW, startX, barY } = getExamSequenceLayout();
+                const barH = 78;
+                const padX = 18;
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(startX - padX, barY - barH / 2 - 14, totalW + padX * 2, barH + 28, 18);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = "bold 13px 'Noto Sans TC', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillStyle = '#e9d5ff';
+                ctx.fillText("⌨️ 請依序輸入最左側高亮字母（打完即時補字・不限速度）", canvas.width / 2, barY - barH / 2 - 26);
+
+                for (let i = 0; i < gameState.examQueue.length; i++) {
+                    const ch = gameState.examQueue[i];
+                    const isCurrent = i === 0;
+                    const x = startX + i * (tileW + gap);
+                    const y = barY - (isCurrent ? 34 : 28);
+                    const h = isCurrent ? 68 : 56;
+                    const isAnchor = !maskLetters && isAnchorKey(ch);
+                    const rowColor = maskLetters ? '#64748b' : getKeyColor(ch);
+                    const isMistake = isCurrent && gameState.examMistakeFlash > 0;
+
+                    ctx.globalAlpha = isCurrent ? 1 : Math.max(0.45, 0.92 - i * 0.04);
+                    ctx.shadowBlur = isCurrent ? 22 : 0;
+                    ctx.shadowColor = isMistake ? '#ef4444' : (isAnchor ? '#facc15' : '#38bdf8');
+                    ctx.fillStyle = isMistake ? '#450a0a' : (isCurrent ? '#0f172a' : '#1e293b');
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, tileW, h, 10);
+                    ctx.fill();
+
+                    ctx.lineWidth = isCurrent ? 3.5 : 1.5;
+                    ctx.strokeStyle = isMistake ? '#ef4444' : (isCurrent ? (isAnchor ? '#facc15' : '#38bdf8') : 'rgba(148, 163, 184, 0.35)');
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+
+                    if (isCurrent) {
+                        const pulse = 0.65 + 0.35 * Math.sin(Date.now() * 0.01);
+                        ctx.fillStyle = isMistake ? '#ef4444' : `rgba(250, 204, 21, ${pulse})`;
+                        ctx.fillRect(x + 8, y + h - 7, tileW - 16, 4);
+                    }
+                    if (isAnchor) {
+                        ctx.font = "9px 'Press Start 2P'";
+                        ctx.textAlign = "center";
+                        ctx.fillStyle = '#facc15';
+                        ctx.fillText("⚓", x + tileW / 2, y + 11);
+                    }
+
+                    ctx.font = `bold ${isCurrent ? 24 : 18}px 'Press Start 2P'`;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillStyle = isMistake ? '#fca5a5' : (isAnchor ? '#fef08a' : rowColor);
+                    ctx.fillText(maskLetters ? '?' : ch, x + tileW / 2, y + h / 2 + (isAnchor ? 3 : 0));
+                }
+                ctx.globalAlpha = 1;
+                ctx.restore();
+            }
+
             // Enemies (Color-coded by Row + Anchor Key Bump, enlarged for classroom displays)
             gameState.enemies.forEach(e => {
                 const boxSize = 62;
@@ -3950,7 +4072,7 @@
                 document.getElementById('progress-text').classList.add('text-red-500', 'animate-pulse');
             } else {
                 if (stage.isExam) {
-                    document.getElementById('progress-text').innerText = `擊破 ${gameState.killsInStage}`;
+                    document.getElementById('progress-text').innerText = `已打 ${gameState.killsInStage} 字`;
                     document.getElementById('progress-text').classList.remove('text-red-500', 'animate-pulse');
                 } else if (stage.isInfinite) {
                     document.getElementById('progress-text').innerText = `KILLS: ${gameState.killsInStage}`;
