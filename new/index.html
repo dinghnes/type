@@ -729,10 +729,13 @@
             </div>
             
             <!-- Rank Badge -->
-            <div class="inline-flex items-center gap-3 bg-yellow-500/10 border border-yellow-500/40 px-5 py-1.5 rounded-full mb-4">
+            <div class="inline-flex items-center gap-3 bg-yellow-500/10 border border-yellow-500/40 px-5 py-1.5 rounded-full mb-3">
                 <span class="text-2xl">🎖️</span>
                 <span id="rank-badge" class="pixel-font text-xl font-black text-yellow-300">S 級 • 傳奇校園守護者</span>
             </div>
+
+            <!-- Exam Pass / Fail Result Banner -->
+            <div id="exam-pass-banner" class="hidden mx-auto max-w-xl mb-4 px-5 py-2.5 rounded-2xl border-2 font-black text-base sm:text-lg tracking-wide shadow-lg"></div>
 
             <!-- Stats Grid (5 Columns with Grade-Calibrated 100-pt Score; 4 Columns in Exam Mode) -->
             <div id="report-stats-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5 text-left">
@@ -951,7 +954,7 @@
                     <div id="exam-rule-blind" class="font-bold text-amber-200 mt-1 text-base">顯示指位引導</div>
                 </div>
                 <div class="bg-black/55 p-3.5 rounded-xl border border-emerald-400/35">
-                    <div class="text-xs text-gray-400">🔁 作答次數</div>
+                    <div class="text-xs text-gray-400">🔁 次數 / 🎯 過關</div>
                     <div id="exam-rule-attempts" class="font-bold text-emerald-200 mt-1 text-base">不限（取最高分）</div>
                 </div>
             </div>
@@ -1111,6 +1114,24 @@
                         <select id="t-nopause" onchange="updateTeacherGeneratedUrl()" class="w-full px-3 py-2.5 rounded-lg bg-gray-900 border border-white/25 text-white font-bold">
                             <option value="1" selected>🔒 禁止中途按 Esc 暫停（正式考預設）</option>
                             <option value="0">允許按 Esc 防偷看暫停</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-white/5 p-4 rounded-xl border border-emerald-400/30 sm:col-span-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <label class="block text-emerald-300 font-bold">🎯 過關標準分數（學生考完即顯示「過關」或「未過關」）</label>
+                            <p class="text-xs text-gray-400 mt-0.5">設定達標門檻後，結算畫面與教師名冊都會自動標示過關狀態</p>
+                        </div>
+                        <select id="t-pass" onchange="updateTeacherGeneratedUrl()" class="sm:w-72 px-3 py-2.5 rounded-lg bg-gray-900 border border-emerald-400/40 text-white font-bold">
+                            <option value="0">不設定（僅顯示分數，不判過關/失敗）</option>
+                            <option value="50">50 分過關</option>
+                            <option value="60" selected>60 分過關（標準及格）</option>
+                            <option value="65">65 分過關</option>
+                            <option value="70">70 分過關</option>
+                            <option value="75">75 分過關</option>
+                            <option value="80">80 分過關（精熟）</option>
+                            <option value="85">85 分過關</option>
+                            <option value="90">90 分過關（挑戰級）</option>
                         </select>
                     </div>
                 </div>
@@ -4535,6 +4556,38 @@
             }
         }
 
+        function updateExamPassBanner(score100, mode) {
+            const banner = document.getElementById('exam-pass-banner');
+            const titleEl = document.getElementById('result-title');
+            if (!banner) return;
+            const passScore = (managedExamConfig && Number(managedExamConfig.passScore)) || 0;
+            if (mode !== 'exam' || passScore <= 0) {
+                banner.classList.add('hidden');
+                if (mode === 'exam' && titleEl) {
+                    titleEl.innerText = "EXAM COMPLETE!";
+                    titleEl.className = "text-3xl md:text-5xl font-black pixel-font text-purple-300 mb-3 drop-shadow-md";
+                }
+                return;
+            }
+            const passed = Number(score100) >= passScore;
+            banner.classList.remove('hidden');
+            if (passed) {
+                banner.className = "mx-auto max-w-xl mb-4 px-5 py-2.5 rounded-2xl border-2 border-emerald-400 bg-emerald-950/75 text-emerald-200 font-black text-base sm:text-lg tracking-wide shadow-[0_0_24px_rgba(16,185,129,0.35)]";
+                banner.innerText = `🎉 恭喜過關！（實得 ${score100} 分 ≥ 過關標準 ${passScore} 分）`;
+                if (titleEl) {
+                    titleEl.innerText = "PASS! 測驗過關";
+                    titleEl.className = "text-3xl md:text-5xl font-black pixel-font text-emerald-400 mb-3 drop-shadow-md";
+                }
+            } else {
+                banner.className = "mx-auto max-w-xl mb-4 px-5 py-2.5 rounded-2xl border-2 border-rose-500 bg-rose-950/75 text-rose-200 font-black text-base sm:text-lg tracking-wide shadow-[0_0_24px_rgba(244,63,94,0.35)]";
+                banner.innerText = `😢 未達過關標準（實得 ${score100} 分 ＜ 標準 ${passScore} 分，請再加油！）`;
+                if (titleEl) {
+                    titleEl.innerText = "FAIL! 未過關";
+                    titleEl.className = "text-3xl md:text-5xl font-black pixel-font text-rose-400 mb-3 drop-shadow-md";
+                }
+            }
+        }
+
         function onProfileInputChange() {
             const gradeEl = document.getElementById('player-grade-select');
             const classEl = document.getElementById('player-class-select');
@@ -4571,6 +4624,7 @@
                     const progBadge = document.getElementById('cert-progress-badge');
                     if (progBadge) progBadge.innerText = `進度：${lastReportStats.stageProgress}`;
                 }
+                updateExamPassBanner(evalRes.score100, lastReportStats.mode);
             }
 
             const lockedManaged = Boolean(lastReportStats && lastReportStats.isManagedExam);
@@ -5015,6 +5069,8 @@
             const maxRaw = parseInt(params.get('max') || '0', 10);
             const maxAttempts = (!isNaN(maxRaw) && maxRaw >= 0 && maxRaw <= 5) ? maxRaw : 0;
             const noPause = params.get('nopause') !== '0';
+            const passRaw = parseInt(params.get('pass') || '0', 10);
+            const passScore = (!isNaN(passRaw) && passRaw >= 0 && passRaw <= 100) ? passRaw : 0;
             const sid = params.get('sid') || '1';
             return {
                 active: true,
@@ -5027,6 +5083,7 @@
                 blind,
                 maxAttempts,
                 noPause,
+                passScore,
                 studentGrade: '',
                 studentClass: '',
                 studentSeat: '',
@@ -5137,8 +5194,9 @@
                 errEl.innerText = '';
             }
 
+            const passNote = cfg.passScore > 0 ? ` • ${cfg.passScore}分過關` : '';
             if (!cfg.maxAttempts || cfg.maxAttempts <= 0) {
-                if (attEl) attEl.innerText = '不限（取最高分）';
+                if (attEl) attEl.innerText = `不限${passNote}`;
                 if (startBtn) startBtn.disabled = false;
                 return;
             }
@@ -5146,7 +5204,7 @@
             const used = s ? getManagedExamUsedAttempts(cfg, g, c, s) : 0;
             const remain = Math.max(0, cfg.maxAttempts - used);
             if (attEl) {
-                attEl.innerText = s ? `剩餘 ${remain} / ${cfg.maxAttempts} 次` : `限考 ${cfg.maxAttempts} 次`;
+                attEl.innerText = s ? `剩 ${remain}/${cfg.maxAttempts} 次${passNote}` : `限 ${cfg.maxAttempts} 次${passNote}`;
             }
             if (s && remain <= 0) {
                 if (startBtn) startBtn.disabled = true;
@@ -5257,6 +5315,7 @@
                 blind: document.getElementById('t-blind').value === '1',
                 maxAttempts: parseInt(document.getElementById('t-max').value, 10) || 0,
                 noPause: document.getElementById('t-nopause').value === '1',
+                passScore: parseInt(document.getElementById('t-pass').value, 10) || 0,
                 studentGrade: '',
                 studentClass: '',
                 studentSeat: '',
@@ -5301,6 +5360,7 @@
                 blind: cfg.blind ? '1' : '0',
                 max: String(cfg.maxAttempts),
                 nopause: cfg.noPause ? '1' : '0',
+                pass: String(cfg.passScore || 0),
                 sid: String(currentExamSessionSeq || 1)
             });
             urlInp.value = `${base}?${qs.toString()}`;
@@ -5564,6 +5624,7 @@
             let sumWpm = 0;
             let sumSug = 0;
 
+            const passThreshold = parseInt((document.getElementById('t-pass') && document.getElementById('t-pass').value) || '0', 10) || 0;
             for (let i = 1; i <= 35; i++) {
                 const pad = String(i).padStart(2, '0');
                 const rec = seats[pad] || null;
@@ -5571,17 +5632,26 @@
 
                 if (rec) {
                     submittedCount++;
+                    const sugScore = Number(rec.suggestedScore) || 0;
                     sumWpm += Number(rec.wpm) || 0;
-                    sumSug += Number(rec.suggestedScore) || 0;
-                    card.className = 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-emerald-400/70 bg-emerald-950/55 text-left shadow-[0_0_12px_rgba(16,185,129,0.2)]';
+                    sumSug += sugScore;
+                    const hasPassRule = passThreshold > 0;
+                    const isPassed = !hasPassRule || sugScore >= passThreshold;
+                    card.className = isPassed
+                        ? 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-emerald-400/70 bg-emerald-950/55 text-left shadow-[0_0_12px_rgba(16,185,129,0.2)]'
+                        : 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-rose-400/75 bg-rose-950/50 text-left shadow-[0_0_12px_rgba(244,63,94,0.2)]';
                     const topRow = document.createElement('div');
                     topRow.className = 'flex items-center justify-between text-xs sm:text-sm font-bold';
                     const sBadge = document.createElement('span');
-                    sBadge.className = 'text-emerald-300 font-mono';
-                    sBadge.textContent = `🟢 ${pad}號`;
+                    sBadge.className = isPassed ? 'text-emerald-300 font-mono' : 'text-rose-300 font-mono';
+                    sBadge.textContent = `${isPassed ? '🟢' : '🔴'} ${pad}號`;
                     const scBadge = document.createElement('span');
-                    scBadge.className = 'px-2 py-0.5 rounded bg-emerald-500 text-black font-black text-xs';
-                    scBadge.textContent = `${rec.suggestedScore}分`;
+                    scBadge.className = isPassed
+                        ? 'px-2 py-0.5 rounded bg-emerald-500 text-black font-black text-xs'
+                        : 'px-2 py-0.5 rounded bg-rose-500 text-white font-black text-xs';
+                    scBadge.textContent = hasPassRule
+                        ? `${sugScore}分 ${isPassed ? '過關' : '未過'}`
+                        : `${sugScore}分`;
                     topRow.append(sBadge, scBadge);
 
                     const nameRow = document.createElement('div');
