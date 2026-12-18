@@ -5625,6 +5625,23 @@
             let sumWpm = 0;
             let sumSug = 0;
 
+            const rankedList = Object.entries(seats || {})
+                .filter(([, r]) => r && (Number(r.suggestedScore) > 0 || Number(r.wpm) > 0))
+                .sort(([padA, a], [padB, b]) => {
+                    const diffScore = (Number(b.suggestedScore) || 0) - (Number(a.suggestedScore) || 0);
+                    if (diffScore !== 0) return diffScore;
+                    const diffWpm = (Number(b.wpm) || 0) - (Number(a.wpm) || 0);
+                    if (diffWpm !== 0) return diffWpm;
+                    const diffAcc = (Number(b.accuracy) || 0) - (Number(a.accuracy) || 0);
+                    if (diffAcc !== 0) return diffAcc;
+                    const diffRaw = (Number(b.score) || 0) - (Number(a.score) || 0);
+                    if (diffRaw !== 0) return diffRaw;
+                    return padA.localeCompare(padB);
+                })
+                .slice(0, 3);
+            const topRankMap = {};
+            rankedList.forEach(([pad], idx) => { topRankMap[pad] = idx + 1; });
+
             const passThreshold = parseInt((document.getElementById('t-pass') && document.getElementById('t-pass').value) || '0', 10) || 0;
             for (let i = 1; i <= 35; i++) {
                 const pad = String(i).padStart(2, '0');
@@ -5638,14 +5655,25 @@
                     sumSug += sugScore;
                     const hasPassRule = passThreshold > 0;
                     const isPassed = !hasPassRule || sugScore >= passThreshold;
-                    card.className = isPassed
-                        ? 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-emerald-400/70 bg-emerald-950/55 text-left shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                        : 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-rose-400/75 bg-rose-950/50 text-left shadow-[0_0_12px_rgba(244,63,94,0.2)]';
+                    const topRank = topRankMap[pad] || 0;
+
+                    if (topRank === 1) {
+                        card.className = 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-yellow-400 bg-yellow-950/40 text-left shadow-[0_0_16px_rgba(250,204,21,0.35)]';
+                    } else if (topRank === 2) {
+                        card.className = 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-slate-300 bg-slate-900/70 text-left shadow-[0_0_14px_rgba(203,213,225,0.28)]';
+                    } else if (topRank === 3) {
+                        card.className = 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-amber-500 bg-amber-950/40 text-left shadow-[0_0_14px_rgba(245,158,11,0.25)]';
+                    } else {
+                        card.className = isPassed
+                            ? 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-emerald-400/70 bg-emerald-950/55 text-left shadow-[0_0_12px_rgba(16,185,129,0.2)]'
+                            : 'roster-seat-card submitted p-2.5 sm:p-3 rounded-xl border-2 border-rose-400/75 bg-rose-950/50 text-left shadow-[0_0_12px_rgba(244,63,94,0.2)]';
+                    }
                     const topRow = document.createElement('div');
                     topRow.className = 'flex items-center justify-between text-xs sm:text-sm font-bold';
                     const sBadge = document.createElement('span');
-                    sBadge.className = isPassed ? 'text-emerald-300 font-mono' : 'text-rose-300 font-mono';
-                    sBadge.textContent = `${isPassed ? '🟢' : '🔴'} ${pad}號`;
+                    sBadge.className = topRank === 1 ? 'text-yellow-300 font-mono' : (topRank === 2 ? 'text-slate-200 font-mono' : (topRank === 3 ? 'text-amber-300 font-mono' : (isPassed ? 'text-emerald-300 font-mono' : 'text-rose-300 font-mono')));
+                    const medalIcon = topRank === 1 ? '🥇' : (topRank === 2 ? '🥈' : (topRank === 3 ? '🥉' : (isPassed ? '🟢' : '🔴')));
+                    sBadge.textContent = `${medalIcon} ${pad}號`;
                     const scBadge = document.createElement('span');
                     scBadge.className = isPassed
                         ? 'px-2 py-0.5 rounded bg-emerald-500 text-black font-black text-xs'
@@ -5656,8 +5684,21 @@
                     topRow.append(sBadge, scBadge);
 
                     const nameRow = document.createElement('div');
-                    nameRow.className = 'text-sm sm:text-base font-bold text-white truncate mt-1';
-                    nameRow.textContent = rec.name || '已交卷';
+                    nameRow.className = 'flex items-center justify-between gap-1.5 mt-1';
+                    const nameTxt = document.createElement('span');
+                    nameTxt.className = 'text-sm sm:text-base font-bold text-white truncate';
+                    nameTxt.textContent = rec.name || '已交卷';
+                    nameRow.appendChild(nameTxt);
+                    if (topRank > 0) {
+                        const rankPill = document.createElement('span');
+                        rankPill.className = topRank === 1
+                            ? 'shrink-0 px-1.5 py-0.5 rounded bg-yellow-400 text-black font-black text-[10px]'
+                            : (topRank === 2
+                                ? 'shrink-0 px-1.5 py-0.5 rounded bg-slate-200 text-black font-black text-[10px]'
+                                : 'shrink-0 px-1.5 py-0.5 rounded bg-amber-500 text-black font-black text-[10px]');
+                        rankPill.textContent = `第${topRank}名`;
+                        nameRow.appendChild(rankPill);
+                    }
 
                     const metaRow = document.createElement('div');
                     metaRow.className = 'text-[11px] sm:text-xs text-emerald-200/90 font-mono mt-0.5';
@@ -5685,6 +5726,14 @@
                 const left = document.createElement('div');
                 left.className = 'font-bold text-white';
                 left.textContent = `🏫 ${gradeClass} ｜ 🟢 已交卷 ${submittedCount} 人 ｜ ⚪ 未交 ${35 - submittedCount} 人`;
+                if (rankedList.length > 0) {
+                    const medals = ['🥇', '🥈', '🥉'];
+                    const podiumStr = rankedList.map(([pad, r], idx) => `${medals[idx]} ${pad}號(${r.suggestedScore}分)`).join(' • ');
+                    const podiumEl = document.createElement('div');
+                    podiumEl.className = 'text-xs sm:text-sm text-yellow-300 font-bold mt-1';
+                    podiumEl.textContent = `🏆 前三名：${podiumStr}`;
+                    left.appendChild(podiumEl);
+                }
                 const right = document.createElement('div');
                 right.className = 'text-cyan-300 font-mono';
                 right.textContent = `平均速度 ${avgWpm} WPM • 平均評分 ${avgSug} 分 (${srcTag})`;
