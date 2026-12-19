@@ -701,7 +701,7 @@
     </div>
 
     <!-- Version Display -->
-    <div id="version-display">V2.0 PRO</div>
+    <div id="version-display">V4.2 PRO</div>
 
     <!-- UI Overlay: Upgrade Menu -->
     <div id="upgrade-menu" class="ui-layer bg-black/90 z-40 hidden pointer-events-auto backdrop-blur-md">
@@ -1122,7 +1122,7 @@
                             <label class="block text-emerald-300 font-bold">🎯 過關標準分數（學生考完即顯示「過關」或「未過關」）</label>
                             <p class="text-xs text-gray-400 mt-0.5">設定達標門檻後，結算畫面與教師名冊都會自動標示過關狀態</p>
                         </div>
-                        <select id="t-pass" onchange="updateTeacherGeneratedUrl()" class="sm:w-72 px-3 py-2.5 rounded-lg bg-gray-900 border border-emerald-400/40 text-white font-bold">
+                        <select id="t-pass" onchange="onPassThresholdChange(this.value)" class="sm:w-72 px-3 py-2.5 rounded-lg bg-gray-900 border border-emerald-400/40 text-white font-bold">
                             <option value="0">不設定（僅顯示分數，不判過關/失敗）</option>
                             <option value="40">40 分過關（基礎入門）</option>
                             <option value="50">50 分過關</option>
@@ -1182,6 +1182,18 @@
                         <select id="r-mode" onchange="loadClassRoster()" class="px-3 py-2 rounded-lg bg-gray-900 border border-white/20 text-purple-200 font-bold">
                             <option value="all" selected>🌟 全部測驗模式</option>
                             <option value="exam">⏱️ 僅檢定考</option>
+                        </select>
+                        <select id="r-pass" onchange="onPassThresholdChange(this.value)" title="快速切換過關標準分數" class="px-3 py-2 rounded-lg bg-gray-900 border border-emerald-400/40 text-emerald-300 font-bold">
+                            <option value="0">🎯 不限門檻</option>
+                            <option value="40">🎯 40分過關</option>
+                            <option value="50">🎯 50分過關</option>
+                            <option value="60" selected>🎯 60分過關</option>
+                            <option value="65">🎯 65分過關</option>
+                            <option value="70">🎯 70分過關</option>
+                            <option value="75">🎯 75分過關</option>
+                            <option value="80">🎯 80分過關</option>
+                            <option value="85">🎯 85分過關</option>
+                            <option value="90">🎯 90分過關</option>
                         </select>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
@@ -2378,10 +2390,20 @@
             const effectiveBlind = isManaged ? Boolean(managedExamConfig.blind) : Boolean(selectedBlindMode);
             const effectiveScope = isManaged ? (managedExamConfig.scope || 'default') : (selectedKeyScope || 'default');
 
+            let cachedExamGrade = '';
+            if (isManaged && managedExamConfig && managedExamConfig.studentGrade) {
+                cachedExamGrade = managedExamConfig.studentGrade;
+            } else {
+                try {
+                    cachedExamGrade = (JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {}).grade || '';
+                } catch (e) {}
+            }
+
             gameState = {
                 status: 'START',
                 mode: normalizedMode,
                 isManagedExam: isManaged,
+                examGrade: cachedExamGrade,
                 noPause: isManaged ? Boolean(managedExamConfig.noPause) : false,
                 heroClass: cls.id,
                 blindMode: effectiveBlind,
@@ -4114,14 +4136,9 @@
                     ? Math.min(100, Math.round((gameState.correctKeystrokes / gameState.totalKeystrokes) * 100))
                     : 0;
                 const liveWpm = Math.round((gameState.correctKeystrokes / 5) / (elapsedMs / 60000));
-                let liveGrade = '';
-                if (gameState.isManagedExam && managedExamConfig && managedExamConfig.studentGrade) {
-                    liveGrade = managedExamConfig.studentGrade;
-                } else {
-                    try {
-                        liveGrade = (JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {}).grade || '';
-                    } catch (e) {}
-                }
+                const liveGrade = (gameState.isManagedExam && managedExamConfig && managedExamConfig.studentGrade)
+                    ? managedExamConfig.studentGrade
+                    : (gameState.examGrade || '');
                 const liveEval = calcSchoolGradeScore(liveWpm, liveAcc, liveGrade, 'exam', false, 0);
                 if (scoreLabelEl) {
                     scoreLabelEl.innerText = '💯 即時成績';
@@ -5270,10 +5287,40 @@
         }
 
         // --- Teacher Console Functions ---
+        const TEACHER_PASS_KEY = 'xining_teacher_pass_score';
+
+        function syncSavedPassThresholdUI() {
+            const tp = document.getElementById('t-pass');
+            const rp = document.getElementById('r-pass');
+            let saved = null;
+            try { saved = localStorage.getItem(TEACHER_PASS_KEY); } catch (e) {}
+            if (saved !== null && tp && Array.from(tp.options).some(o => o.value === saved)) {
+                tp.value = saved;
+                if (rp) rp.value = saved;
+            } else if (tp && rp) {
+                rp.value = tp.value;
+            }
+        }
+
+        function onPassThresholdChange(val) {
+            const clean = String(val === undefined || val === null ? '60' : val);
+            const tp = document.getElementById('t-pass');
+            const rp = document.getElementById('r-pass');
+            if (tp && tp.value !== clean) tp.value = clean;
+            if (rp && rp.value !== clean) rp.value = clean;
+            try { localStorage.setItem(TEACHER_PASS_KEY, clean); } catch (e) {}
+            updateTeacherGeneratedUrl();
+            const rosterPanel = document.getElementById('t-panel-roster');
+            if (rosterPanel && !rosterPanel.classList.contains('hidden')) {
+                loadClassRoster();
+            }
+        }
+
         function openTeacherModal(tab = 'setup') {
             const modal = document.getElementById('teacher-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            syncSavedPassThresholdUI();
             updateTeacherGeneratedUrl();
             switchTeacherTab(tab);
         }
